@@ -1,0 +1,4 @@
+.agenda-backup-sheet .inline-actions { flex-wrap: wrap; }
+.agenda-backup-comparison { width: 100%; border-collapse: collapse; text-align: start; }
+.agenda-backup-comparison :is(th, td) { text-align: start; padding: 6px; border-block-end: 1px solid var(--line); }
+.agenda-backup-sheet h3 { margin: 0; }

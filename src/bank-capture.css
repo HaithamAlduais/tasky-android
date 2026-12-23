@@ -1,0 +1,72 @@
+.bank-capture {
+  min-inline-size: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.bank-capture-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 49px;
+  inline-size: 100%;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  text-align: start;
+  cursor: pointer;
+}
+
+.bank-capture-toggle > span { flex: 1; min-inline-size: 0; overflow-wrap: break-word; }
+.bank-capture-toggle > svg { flex: none; color: var(--brand); }
+.bank-capture-chevron-open { transform: rotate(180deg); }
+.bank-capture-toggle small { color: var(--ink-muted); }
+
+.bank-capture-content,
+.bank-capture-settings,
+.bank-capture-item,
+.bank-capture-aliases {
+  display: grid;
+  min-inline-size: 0;
+  align-items: start;
+  gap: 9px;
+}
+
+.bank-capture-content { grid-template-columns: minmax(0, 1fr); padding: 0 12px 12px; }
+.bank-capture-item {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  padding: 11px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.bank-capture-item-head {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  overflow-wrap: anywhere;
+}
+
+.bank-capture-item-head > div, .bank-capture-amount { min-inline-size: 0; max-inline-size: 100%; }
+.bank-capture-item-head small,
+.bank-capture-content p,
+.bank-capture-details small { color: var(--ink-muted); margin: 0; }
+.bank-capture-item-head small { display: block; }
+.bank-capture-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-inline-size: 0; max-inline-size: 100%; }
+.bank-capture-actions:empty { display: none; }
+.bank-capture-toolbar { justify-content: space-between; }
+.bank-capture-option { display: flex; min-block-size: 44px; align-items: center; gap: 8px; }
+.bank-capture-option input { flex: none; inline-size: 19px; block-size: 19px; accent-color: var(--brand); }
+.bank-capture-content .bank-capture-error { color: var(--danger); }
+.bank-capture-details { min-inline-size: 0; max-inline-size: 100%; }
+.bank-capture-details summary { min-block-size: 44px; padding-block: 10px; cursor: pointer; color: var(--brand); }
+.bank-capture-original { white-space: pre-wrap; overflow-wrap: anywhere; padding-block: 5px 8px; }
+.bank-capture :is(button, summary, input):focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }

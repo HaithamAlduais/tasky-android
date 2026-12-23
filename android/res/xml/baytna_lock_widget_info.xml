@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="200dp" android:minHeight="180dp"
+    android:minResizeWidth="184dp" android:minResizeHeight="178dp"
+    android:targetCellWidth="4" android:targetCellHeight="4"
+    android:initialLayout="@layout/baytna_lock_widget" android:initialKeyguardLayout="@layout/baytna_lock_widget"
+    android:previewLayout="@layout/baytna_lock_widget"
+    android:resizeMode="horizontal|vertical" android:updatePeriodMillis="1800000"
+    android:widgetCategory="home_screen|keyguard"
+    android:description="@string/baytna_lock_widget_description" />

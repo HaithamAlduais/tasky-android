@@ -1,0 +1,227 @@
+/* shadcn/ui + Tailwind for Tasky. The app's older stylesheets live in the `legacy` layer (see vite.config.mjs),
+   which sits under components and utilities so the new components always win. */
+@layer theme, base, legacy, components, utilities;
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (@media (prefers-color-scheme: dark));
+
+@theme inline {
+  --font-sans: PlexArabic, system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-work: var(--work);
+  --color-task: var(--task);
+  --color-rest: var(--rest);
+  --color-habit: var(--habit);
+  --color-prayer: var(--prayer);
+  --color-now: var(--now);
+  --color-sky-night: var(--sky-night); --color-sky-dawn: var(--sky-dawn); --color-sky-day: var(--sky-day);
+  --color-sky-afternoon: var(--sky-afternoon); --color-sky-dusk: var(--sky-dusk);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Tasky: the day is cut by the five prayers, so its one bold color is the sky at each phase.
+   Around it: gypsum ground, slate ink, deep indigo for actions, saffron only for "now". */
+:root {
+  --radius: 0.55rem;
+  --background: #f1f3f2;
+  --foreground: #1c2b36;
+  --card: #f8f9f8;
+  --card-foreground: #1c2b36;
+  --popover: #ffffff;
+  --popover-foreground: #1c2b36;
+  --primary: #283c82;
+  --primary-foreground: #f4f6fb;
+  --secondary: #e4e9ea;
+  --secondary-foreground: #1c2b36;
+  --muted: #e4e9ea;
+  --muted-foreground: #5d6b75;
+  --accent: #e2e6f2;
+  --accent-foreground: #1c2b36;
+  --destructive: #b3362f;
+  --border: #d5dcdf;
+  --input: #c9d1d5;
+  --ring: #283c8280;
+  --chart-1: #283c82; --chart-2: #2f7f8c; --chart-3: #c08a3e; --chart-4: #8a5a8c; --chart-5: #5d6b75;
+  --work: #3f5ba9; --task: #2f7f8c; --rest: #c08a3e; --habit: #8a5a8c; --prayer: #5a6ba0; --now: #e0a526;
+  --sky-night: #1b2a4a; --sky-dawn: #c98a9b; --sky-day: #8fc1d9; --sky-afternoon: #e7c27a; --sky-dusk: #d9785a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0f1b2a;
+    --foreground: #e6ecf1;
+    --card: #142336;
+    --card-foreground: #e6ecf1;
+    --popover: #182a40;
+    --popover-foreground: #e6ecf1;
+    --primary: #a9b8f5;
+    --primary-foreground: #142047;
+    --secondary: #1c2e44;
+    --secondary-foreground: #e6ecf1;
+    --muted: #1c2e44;
+    --muted-foreground: #93a3b3;
+    --accent: #22375a;
+    --accent-foreground: #e6ecf1;
+    --destructive: #ef7d73;
+    --border: #ffffff14;
+    --input: #ffffff21;
+    --ring: #a9b8f599;
+    --chart-1: #a9b8f5; --chart-2: #6cc0cc; --chart-3: #e7c27a; --chart-4: #c99acb; --chart-5: #93a3b3;
+    --work: #8fa5ee; --task: #6cc0cc; --rest: #e7c27a; --habit: #c99acb; --prayer: #9aa8d6; --now: #f0b941;
+    --sky-night: #2b3f78; --sky-dawn: #a86f80; --sky-day: #4f8fae; --sky-afternoon: #b8914a; --sky-dusk: #b55f44;
+  }
+}
+
+/* The older screens read these names; they now follow the same palette. */
+:root {
+  --bg: var(--background);
+  --surface: var(--card);
+  --surface-muted: var(--muted);
+  --ink: var(--foreground);
+  --ink-muted: var(--muted-foreground);
+  --line: color-mix(in oklch, var(--foreground) 12%, var(--card));
+  --brand: var(--primary);
+  --on-accent: var(--primary-foreground);
+  --accent-soft: color-mix(in oklch, var(--primary) 16%, var(--card));
+  --danger: var(--destructive);
+  --danger-soft: color-mix(in oklch, var(--destructive) 14%, var(--card));
+  --card-radius: 10px;
+  --small-radius: 8px;
+}
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  body { @apply bg-background text-foreground; }
+  html { @apply font-sans; }
+}
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* The app's shared parts, drawn as shadcn components. These sit in the components layer, so they win over
+   the legacy layer while each screen keeps its own markup. */
+@layer components {
+  .button {
+    @apply inline-flex h-10 min-h-0 max-w-full shrink-0 items-center justify-center gap-1.5 rounded-lg border border-border bg-background px-3 text-sm font-medium whitespace-nowrap text-foreground shadow-none transition-all outline-none select-none;
+    @apply hover:bg-muted focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-px disabled:pointer-events-none disabled:opacity-50;
+    @apply dark:border-input dark:bg-input/30 dark:hover:bg-input/50;
+  }
+  .button svg { @apply size-4 shrink-0; }
+  .button-primary { @apply border-transparent bg-primary text-primary-foreground hover:bg-primary/85 dark:border-transparent dark:bg-primary dark:hover:bg-primary/85; }
+  .button-quiet { @apply border-transparent bg-transparent text-foreground hover:bg-muted dark:border-transparent dark:bg-transparent dark:hover:bg-muted/50; }
+  .button-danger { @apply border-transparent bg-destructive/10 text-destructive hover:bg-destructive/20 dark:border-transparent dark:bg-destructive/20 dark:hover:bg-destructive/30; }
+
+  .icon-button {
+    @apply inline-flex size-10 min-h-0 min-w-0 shrink-0 items-center justify-center rounded-lg border border-transparent bg-transparent p-0 text-muted-foreground transition-all outline-none;
+    @apply hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50;
+  }
+  .icon-button svg { @apply size-5; }
+  .icon-button.button-primary { @apply bg-primary text-primary-foreground hover:bg-primary/85; }
+
+  .line-button {
+    @apply flex min-h-12 w-full items-center gap-3 rounded-lg border-0 bg-transparent px-2 py-2 text-start transition-colors hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50 outline-none;
+  }
+  .line-button > svg { @apply size-4 shrink-0 text-muted-foreground; }
+
+  .segments { @apply inline-flex w-full items-center gap-0.5 rounded-lg bg-muted p-[3px]; }
+  .segments button {
+    @apply h-8 min-h-0 flex-1 rounded-md border border-transparent bg-transparent px-2 text-sm font-medium text-muted-foreground transition-all;
+  }
+  .segments button[aria-pressed="true"] { @apply bg-background text-foreground shadow-sm dark:border-input dark:bg-input/30; }
+
+  .day-options button, .choice {
+    @apply min-h-9 rounded-lg border border-border bg-background text-sm font-medium text-foreground transition-colors hover:bg-muted dark:border-input dark:bg-input/30;
+  }
+  .day-options button[aria-pressed="true"], .choice[aria-pressed="true"], .choice[aria-checked="true"] {
+    @apply border-transparent bg-primary text-primary-foreground dark:bg-primary;
+  }
+
+  .card { @apply rounded-xl border-0 bg-card text-card-foreground ring-1 ring-foreground/10; }
+  .field > span, .field-heading > label { @apply text-sm font-medium text-foreground; }
+  .field small { @apply text-xs text-muted-foreground; }
+  .empty-state { @apply gap-2 py-8 text-muted-foreground; }
+  .empty-state > svg { @apply mb-1 size-10 rounded-lg bg-muted p-2 text-foreground; }
+  .empty-state strong { @apply text-base font-medium text-foreground; }
+  .section-head h2 { @apply text-lg font-semibold; }
+
+  /* Every sheet: a bottom drawer on the phone, a centered dialog on wider screens. */
+  .sheet {
+    @apply mx-auto mb-0 w-full max-w-lg rounded-t-2xl rounded-b-none border-0 bg-background p-0 text-foreground shadow-2xl ring-1 ring-foreground/10;
+    max-height: calc(92dvh - env(safe-area-inset-top));
+  }
+  @media (min-width: 640px) { .sheet { @apply mb-auto rounded-2xl; } }
+  .sheet::backdrop { background: oklch(0 0 0 / 0.5); backdrop-filter: blur(2px); }
+  .sheet-frame { max-height: calc(92dvh - env(safe-area-inset-top)); }
+  .sheet header { @apply relative border-b-0 px-4 pt-5 pb-2; }
+  .sheet header::before { content: ""; @apply absolute top-2 left-1/2 h-1 w-10 -translate-x-1/2 rounded-full bg-muted; }
+  .sheet header h2 { @apply text-base font-semibold; }
+  .sheet-body { @apply px-4 pt-1 pb-4; }
+  .sheet-footer { @apply gap-2 border-t-0 bg-background px-4; }
+
+  .action-menu > summary {
+    @apply inline-flex h-9 cursor-pointer list-none items-center gap-1.5 rounded-lg border border-border bg-background px-3 text-sm font-medium hover:bg-muted dark:border-input dark:bg-input/30;
+  }
+  .action-menu-options { @apply rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10; }
+  .action-menu-options button { @apply flex min-h-9 w-full items-center gap-2 rounded-md border-0 bg-transparent px-2 text-start text-sm hover:bg-accent hover:text-accent-foreground; }
+}
+
+@layer components {
+  :is(input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file]), select, textarea):not([data-slot]) {
+    @apply min-h-10 w-full min-w-0 rounded-lg border border-input bg-transparent px-3 py-2 text-base text-foreground transition-colors outline-none md:text-sm;
+    @apply placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:bg-input/30;
+  }
+  :is(input[type=checkbox], input[type=radio]):not([data-slot]) { accent-color: var(--primary); }
+}
+
+/* Tasks: the goal tree as Item cards, category chips as outline toggles. */
+@layer components {
+  .work-node[data-level="domain"], .work-node[data-level="errands"] { @apply rounded-xl border-0 bg-card ring-1 ring-foreground/10; }
+  .work-node > summary { @apply min-h-14 gap-3 rounded-xl px-3 text-foreground transition-colors hover:bg-muted/50; }
+  .work-node-title { @apply text-sm font-medium text-foreground; }
+  .work-node[data-level="domain"] > summary .work-node-title, .work-node[data-level="errands"] > summary .work-node-title { @apply text-base font-semibold; }
+  .work-node-meta { @apply text-xs text-muted-foreground; }
+  .work-node-chevron { @apply text-muted-foreground; }
+  .work-node-badge { @apply inline-flex h-5 items-center rounded-4xl bg-secondary px-2 text-xs font-medium text-secondary-foreground; }
+  .work-group > h3 { @apply px-1 pt-2 pb-1 text-xs font-medium text-muted-foreground; }
+  .task-board-chip, .task-board-create {
+    @apply inline-flex h-8 items-center rounded-full border border-border bg-background px-3 text-sm font-medium text-foreground hover:bg-muted dark:border-input dark:bg-input/30;
+  }
+  .task-board-chip[aria-pressed='true'] { @apply border-transparent bg-primary text-primary-foreground dark:bg-primary; }
+}
+
+@layer components {
+  .calendar-log-strip { @apply flex flex-wrap gap-2; }
+  .calendar-log-chip { @apply inline-flex h-8 items-center gap-1.5 rounded-full border-0 bg-transparent px-0 text-sm text-muted-foreground hover:text-foreground; }
+  .calendar-log-chip[data-done] { @apply text-foreground; }
+}

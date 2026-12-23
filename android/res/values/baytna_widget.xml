@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="baytna_widget_name">Tasky · الآن</string>
+    <string name="baytna_widget_description">تابع اليوم والورد والعبادات والعادات والتمرين من الشاشة.</string>
+    <string name="baytna_lock_widget_name">Tasky · شاشة القفل</string>
+    <string name="baytna_lock_widget_description">تابع الورد والعبادات على شاشة القفل.</string>
+    <string name="baytna_widget_open">افتح Tasky</string>
+    <string name="baytna_widget_refresh">حدّث</string>
+    <string name="baytna_widget_prev">القسم السابق</string>
+    <string name="baytna_widget_next">القسم التالي</string>
+    <color name="widget_surface">#F7FAF7</color>
+    <color name="widget_row">#E9F2ED</color>
+    <color name="widget_text">#152C24</color>
+    <color name="widget_muted">#425E53</color>
+    <color name="widget_accent">#103C2E</color>
+    <color name="widget_action_surface">#C2E2D0</color>
+    <style name="WidgetExpenseTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:colorAccent">#235B40</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+</resources>

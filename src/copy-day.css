@@ -1,0 +1,14 @@
+.copy-day-fields { display: grid; gap: 10px; min-inline-size: 0; }
+.copy-day-source {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 3px 8px;
+}
+.copy-day-source > span { color: var(--ink-muted); font-size: .85rem; }
+.copy-day-week > button:disabled { color: var(--ink-muted); opacity: .65; }
+.copy-day-shortcuts { display: flex; flex-wrap: wrap; gap: 2px 5px; }
+.copy-day-shortcuts > .button { padding-inline: 4px; font-size: .82rem; }
+.copy-day-review:empty { display: none; }
+.copy-day-review > p { font-size: .85rem; }
+.copy-day-notice { color: var(--brand); font-size: .87rem; justify-self: center; }

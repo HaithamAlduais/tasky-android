@@ -1,0 +1,53 @@
+[data-agenda-drag-source] {
+  touch-action: pan-y pinch-zoom;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+[data-agenda-lifted] { opacity: .52; }
+
+[data-agenda-drop-zone] { --drop-ink: var(--brand); }
+[data-agenda-drop-blocked] { --drop-ink: var(--danger); }
+
+[data-agenda-drop-zone="before"] { box-shadow: inset 0 3px var(--drop-ink); }
+[data-agenda-drop-zone="after"] { box-shadow: inset 0 -3px var(--drop-ink); }
+
+[data-agenda-drop-zone="depends-on"],
+[data-agenda-drop-zone="slot"],
+[data-agenda-drop-zone="assignment"] {
+  outline: 2px solid var(--drop-ink);
+  outline-offset: -2px;
+}
+
+[data-agenda-drop-sequence]:not([data-agenda-drop-blocked]) { background: var(--accent-soft); }
+[data-agenda-drop-sequence] { border-radius: var(--small-radius); }
+[data-agenda-drop-sequence] .task-copy:hover { background: transparent; }
+.app-shell:has([data-agenda-lifted]) .focus-toast { visibility: hidden; }
+
+.agenda-drag-preview {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 20;
+  display: grid;
+  gap: 3px;
+  width: min(224px, calc(100vw - 24px));
+  padding: 8px 11px;
+  transform: translate3d(var(--drag-x, 0), var(--drag-y, 0), 0) translate(-50%, -100%);
+  will-change: transform;
+  border: 1px solid var(--brand);
+  border-radius: var(--small-radius, 10px);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 4px 14px #0003;
+  pointer-events: none;
+}
+
+.agenda-drag-preview[data-below] { transform: translate3d(var(--drag-x, 0), var(--drag-y, 0), 0) translateX(-50%); }
+.agenda-drag-preview[hidden] { display: none; }
+.agenda-drag-preview[data-blocked] { border-color: var(--danger); }
+.agenda-drag-preview > * { min-inline-size: 0; overflow-wrap: anywhere; }
+.agenda-drag-preview strong { font-size: .93rem; }
+.agenda-drag-preview span { color: var(--brand); font-size: .8rem; font-weight: 650; }
+.agenda-drag-preview[data-blocked] span { color: var(--danger); }
+.agenda-drag-preview small { color: var(--ink-muted); font-size: .79rem; }

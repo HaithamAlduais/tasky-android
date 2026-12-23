@@ -1,0 +1,6 @@
+Madinah adhan — personal Android build
+
+Madinah call to prayer, performed by Muhammad Marwan Qasas.
+Source: videoplayback.mp4, supplied for this personal build.
+
+The audio of the first complete adhan was extracted, faded briefly at the end, and encoded as Ogg Vorbis for offline playback.

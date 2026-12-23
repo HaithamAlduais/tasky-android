@@ -1,0 +1,266 @@
+.onboarding-layout#baytna-content {
+  max-width: 520px;
+  margin: 8px auto 0;
+  padding: 0 var(--space-page) 22px;
+  gap: 14px;
+}
+
+.onboarding-title {
+  font-size: clamp(1.5rem, 4vw, 1.9rem);
+  text-align: center;
+}
+
+.onboarding-form {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  container: setup-form / inline-size;
+}
+
+.onboarding-form .day-options {
+  justify-content: center;
+}
+
+.onboarding-form .day-options > button {
+  flex: 0 0 calc((100% - 12px) / 3);
+  min-width: 0;
+  padding-inline: 4px;
+}
+
+@container setup-form (min-width: 18rem) {
+  .onboarding-form .day-options > button { flex-basis: calc((100% - 18px) / 4); }
+}
+
+@container setup-form (min-width: 29rem) {
+  .onboarding-form .day-options > button { flex-basis: calc((100% - 36px) / 7); }
+}
+
+.onboarding-actions {
+  padding-block-start: 4px;
+}
+
+.onboarding-form .setup-window-choice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  text-align: start;
+  color: var(--brand);
+}
+
+.plan-screen .plan-section-heading {
+  justify-items: start;
+  text-align: start;
+}
+
+.plan-screen { container-type: inline-size; }
+.plan-screen.stack { gap: 11px; }
+.plan-screen .rows .line-button { padding-inline: 4px; }
+.plan-screen .rows .line-button:hover { background: var(--surface-muted); }
+
+.plan-periods { min-width: 0; }
+.plan-day-picker fieldset { padding: 0; }
+.plan-day-picker legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.plan-day-picker .day-options { justify-content: center; }
+.plan-day-picker .day-options > button { min-width: 44px; padding-inline: 7px; font-size: .87rem; }
+.plan-prayer-source { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; color: var(--ink-muted); font-size: .83rem; }
+.plan-empty { padding: 8px 4px; text-align: center; }
+
+.plan-prayer-row,
+.plan-period-list .plan-period-row {
+  display: grid;
+  gap: 6px 8px;
+  align-items: center;
+  min-width: 0;
+  padding: 9px 4px;
+  text-align: start;
+  border: 0;
+  border-block-end: 1px solid var(--line);
+  border-radius: 0;
+}
+.plan-prayer-row { grid-template-columns: auto minmax(0, 1fr) auto auto; color: var(--ink-muted); font-size: .91rem; }
+.plan-period-list .plan-period-row { grid-template-columns: minmax(0, 1fr) auto; }
+.plan-period-list > :last-child { border-block-end: 0; }
+.plan-clock { white-space: nowrap; font-size: .85rem; font-variant-numeric: tabular-nums; }
+.plan-period-row .plan-period-end { display: grid; grid-template-columns: auto auto; align-items: center; gap: 2px 7px; color: var(--brand); }
+.plan-period-end small { grid-column: 1; grid-row: 2; }
+.plan-period-end svg { grid-column: 2; grid-row: 1; }
+.plan-repeat-days .day-options { justify-content: center; }
+
+@container (16rem <= width <= 26rem) {
+  .plan-day-picker .day-options > button { flex-basis: calc((100% - 18px) / 4); }
+}
+
+@container (max-width: 16rem) {
+  .plan-period-list .plan-period-row { grid-template-columns: minmax(0, 1fr); }
+  .plan-period-row .plan-period-end { justify-self: start; }
+}
+
+.more-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: 8px;
+}
+
+.more-grid > .more-link {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-width: 0;
+  min-height: 72px;
+  padding: 10px;
+  gap: 5px;
+  background: var(--surface-muted);
+  border-color: transparent;
+}
+
+.more-grid > .more-link:hover {
+  color: var(--brand);
+  border-color: var(--brand);
+}
+
+.more-link > svg { color: var(--brand); }
+
+.setup-windows {
+  display: grid;
+  gap: 10px;
+}
+
+.setup-window {
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--small-radius);
+}
+
+.setup-window:has(.setup-window-times) {
+  padding-block-end: 8px;
+}
+
+.setup-window-head {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  min-height: 52px;
+  flex-wrap: wrap;
+}
+
+.setup-window-head svg {
+  color: var(--brand);
+}
+
+.setup-window-times,
+.setup-window-boundaries,
+.setup-anchor {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+}
+
+.setup-window-boundaries {
+  gap: 14px;
+}
+
+.setup-anchor-offset {
+  display: grid;
+  gap: 7px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.setup-anchor-offset:has(.setup-minute-field) {
+  grid-template-columns: minmax(0, 1fr) minmax(70px, .68fr);
+}
+
+.setup-minute-field {
+  position: relative;
+  min-width: 0;
+}
+
+.setup-minute-field input {
+  padding-inline-end: 25px;
+  appearance: textfield;
+}
+
+.setup-minute-field span {
+  position: absolute;
+  inset-inline-end: 10px;
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--ink-muted);
+  pointer-events: none;
+}
+
+.setup-minute-field input::-webkit-inner-spin-button,
+.setup-minute-field input::-webkit-outer-spin-button {
+  appearance: none;
+}
+
+.setup-time-preview {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  min-width: 0;
+  padding: 8px 9px;
+  background: var(--surface-muted);
+  border-radius: var(--small-radius);
+  font-size: .9rem;
+}
+
+.setup-time-preview bdi,
+.setup-period-time {
+  font-variant-numeric: tabular-nums;
+}
+
+.setup-flexible {
+  border-block-start: 1px solid var(--line);
+  padding-block-start: 8px;
+}
+
+.setup-window-days .day-field {
+  margin-block-start: 6px;
+}
+
+.setup-period-time {
+  color: var(--ink-muted);
+  font-size: .86rem;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+
+@media (min-width: 42rem) {
+  .setup-window-boundaries {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+.week-setup-fields,
+.week-setup-location { display: grid; gap: 10px; min-inline-size: 0; }
+.week-setup-location > .button { justify-self: start; }
+.week-setup-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(34px, 1fr));
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding-block: 2px;
+}
+.week-setup-days > button {
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding-inline: 3px;
+  border: 1px solid var(--line);
+  border-radius: var(--small-radius);
+  background: var(--surface);
+  color: var(--ink-muted);
+  font-size: .8rem;
+}
+.week-setup-days > button[aria-pressed=true] { color: var(--brand); background: var(--accent-soft); border-color: var(--brand); }
+.week-setup-days > button:focus-visible { outline-offset: -2px; }

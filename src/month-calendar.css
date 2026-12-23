@@ -1,0 +1,286 @@
+.month-calendar {
+  --month-prayer-tone: #8168a8;
+  --month-deadline-tone: #a16c35;
+  --month-grid-line: color-mix(in srgb, var(--line) 62%, var(--surface));
+  container-type: inline-size;
+  display: grid;
+  gap: 7px;
+  min-inline-size: 0;
+}
+
+@media (prefers-color-scheme: dark) {
+  .month-calendar {
+    --month-prayer-tone: #b39bcf;
+    --month-deadline-tone: #dfb47e;
+  }
+}
+
+.month-calendar-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  padding-inline-start: 3px;
+}
+
+.month-title-group {
+  display: grid;
+  flex: 1;
+  min-inline-size: 0;
+  gap: 2px;
+}
+
+.month-calendar-title {
+  font-size: clamp(1rem, 4.5cqi, 1.35rem);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.month-lunar-range {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink-muted);
+  font-size: .72rem;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.month-lunar-range > span { overflow: hidden; text-overflow: ellipsis; }
+.month-lunar-range > svg { color: var(--brand); }
+button.month-lunar-range { inline-size: fit-content; max-inline-size: 100%; margin-inline-start: -5px; }
+
+.month-calendar-navigation {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex: none;
+}
+
+.month-nav-arrow, .month-today {
+  display: grid;
+  place-items: center;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding: 0 3px;
+  border: 0;
+  border-radius: var(--small-radius);
+  background: transparent;
+}
+
+.month-nav-arrow { color: var(--ink-muted); }
+.month-today { color: var(--brand); font-size: .76rem; font-weight: 700; }
+.month-today > svg { display: none; }
+.month-nav-arrow:focus-visible, .month-today:focus-visible { outline-offset: -2px; }
+
+.month-grid {
+  overflow: clip;
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius);
+  background: var(--surface);
+}
+
+.month-weekdays, .month-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.month-weekdays {
+  align-items: center;
+  min-block-size: 34px;
+  background: color-mix(in srgb, var(--surface-muted) 76%, var(--surface));
+  color: var(--ink-muted);
+  font-size: .74rem;
+  text-align: center;
+}
+
+.month-weekday-full { display: none; }
+
+.month-cell {
+  position: relative;
+  min-inline-size: 0;
+  min-block-size: max(58px, 3.6rem);
+  border-block-start: 1px solid var(--month-grid-line);
+  border-inline-end: 1px solid var(--month-grid-line);
+  cursor: pointer;
+}
+
+.month-cell:last-child { border-inline-end: 0; }
+.month-cell[data-outside] { background: color-mix(in srgb, var(--surface-muted) 65%, var(--surface)); }
+.month-cell[data-today] { background: color-mix(in srgb, var(--brand) 5%, var(--surface)); }
+.month-cell[data-active] { background: color-mix(in srgb, var(--brand) 9%, var(--surface)); }
+
+.month-day {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 5px 3px;
+  border: 0;
+  background: transparent;
+  text-align: start;
+}
+
+.month-day:focus-visible { outline-offset: -2px; }
+.month-day-header { display: flex; align-items: baseline; justify-content: center; gap: 2px; }
+.month-day-number { font-size: .96rem; font-weight: 700; line-height: 1.3; min-inline-size: 18px; text-align: center; }
+.month-day[aria-current=date] .month-day-number {
+  border-radius: 1rem;
+  background: var(--brand);
+  color: var(--on-accent);
+}
+.month-cell[data-outside] .month-day-number { color: var(--ink-muted); font-weight: 500; }
+.month-day-lunar {
+  color: var(--ink-muted);
+  font-size: .7rem;
+  font-weight: 500;
+  line-height: 1;
+}
+.month-cell-meta { display: flex; align-items: center; justify-content: center; gap: 3px; min-block-size: 18px; }
+.month-task-count {
+  display: grid;
+  place-items: center;
+  min-inline-size: 16px;
+  padding-inline: 2px;
+  min-block-size: 16px;
+  border-radius: 3px;
+  background: var(--accent-soft);
+  color: var(--brand);
+  font-size: .67rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.month-task-dot, .month-deadline-dot, .month-prayer-dot {
+  display: inline-block;
+  flex: none;
+  inline-size: 5px;
+  block-size: 5px;
+  border-radius: 50%;
+}
+.month-task-dot { background: var(--brand); }
+.month-deadline-dot { background: var(--month-deadline-tone); border-radius: 1px; transform: rotate(45deg); }
+.month-prayer-dot { background: var(--month-prayer-tone); }
+
+.month-day-events { display: none; }
+
+.month-day-summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  min-inline-size: 0;
+  padding: 4px;
+  border: 1px solid var(--month-grid-line);
+  border-radius: var(--small-radius);
+  background: var(--surface);
+}
+.month-summary-date, .month-summary-task, .month-summary-deadline, .month-summary-overflow {
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding: 3px 5px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  text-align: start;
+}
+.month-summary-date {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-inline-size: 50px;
+  color: var(--brand);
+  font-size: .7rem;
+}
+.month-summary-date > strong { font-size: .95rem; }
+.month-summary-bookings { display: grid; gap: 1px; min-inline-size: 0; }
+.month-summary-task, .month-summary-deadline { display: flex; align-items: center; gap: 6px; font-size: .77rem; }
+.month-summary-task { font-weight: 600; }
+.month-summary-task > span { flex: 1; }
+.month-summary-task > span, .month-summary-deadline > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.month-summary-task > bdi { flex: none; color: var(--ink-muted); font-size: .72rem; font-weight: 400; }
+.month-summary-deadline { color: var(--ink-muted); font-size: .71rem; }
+.month-summary-overflow { min-inline-size: 32px; color: var(--brand); font-size: .75rem; }
+
+.month-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 3px 12px;
+  padding-inline: 4px;
+  color: var(--ink-muted);
+  font-size: .72rem;
+}
+.month-legend > span { display: inline-flex; align-items: center; gap: 5px; }
+
+@media (hover: hover) {
+  .month-nav-arrow:hover, .month-today:hover { background: var(--surface-muted); }
+  .month-day:hover { background: color-mix(in srgb, var(--brand) 5%, transparent); }
+  .month-summary-task:hover { background: var(--surface-muted); }
+  :is(.month-summary-task, .month-booking):hover .calendar-more { color: var(--brand); }
+}
+
+@container (max-width: 335px) {
+  .month-today > svg { display: block; }
+  .month-today > span { display: none; }
+}
+
+@container (min-width: 520px) {
+  .month-day-summary { display: none; }
+  .month-weekday-full { display: inline; }
+  .month-weekday-short { display: none; }
+  .month-cell { min-block-size: 106px; }
+  .month-day { position: relative; inset: auto; min-block-size: 34px; padding: 5px 6px; }
+  .month-day-header { justify-content: space-between; gap: 4px; }
+  .month-day-lunar { order: 1; }
+  .month-cell-meta { position: absolute; inset-block-start: 10px; inset-inline: 26px; }
+  .month-cell-meta .month-task-count, .month-cell-meta .month-prayer-dot { display: none; }
+  .month-day-events {
+    position: relative;
+    display: grid;
+    gap: 2px;
+    margin: 0 4px 4px;
+    pointer-events: none;
+  }
+  .month-booking {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px;
+    min-inline-size: 0;
+    min-block-size: 24px;
+    padding: 1px 4px;
+    border: 0;
+    border-radius: 5px;
+    background: var(--accent-soft);
+    color: var(--brand);
+    font-size: .71rem;
+    font-weight: 600;
+    text-align: start;
+    pointer-events: auto;
+  }
+  .month-booking:focus-visible { outline-offset: -2px; }
+  .month-booking > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .month-more { padding-inline: 2px; font-size: .68rem; color: var(--ink-muted); }
+  .month-prayer {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    padding-inline: 2px;
+    min-inline-size: 0;
+    color: var(--ink-muted);
+    font-size: .66rem;
+  }
+  .month-prayer > svg { color: var(--month-prayer-tone); }
+  .month-prayer > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .month-prayer > bdi { direction: ltr; flex: none; font-variant-numeric: tabular-nums; }
+}
+
+@container (min-width: 800px) {
+  .month-cell { min-block-size: 115px; }
+  .month-day { padding-inline: 8px; }
+  .month-day-events { margin-inline: 6px; }
+  .month-booking { min-block-size: 28px; font-size: .77rem; }
+}

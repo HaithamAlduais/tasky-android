@@ -1,0 +1,70 @@
+.worship-date,.worship-actions,.worship-today{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.worship-date{justify-content:space-between}
+.worship-date>.button{min-width:0;flex:1}
+.worship-date>.button>span,.worship-toggle>span,.worship-prayer>.button>span{min-width:0;overflow-wrap:anywhere}
+.worship-with-help{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;min-width:0}
+.worship-with-help>.field{min-width:0}
+.worship-screen :is(.worship-actions,.worship-prayer,.worship-date) .button>svg{flex:none}
+.worship-screen>.section-head,.worship-screen>.card>.section-head{justify-content:center;text-align:center;flex-wrap:wrap}
+.worship-content-toolbar,.worship-prayer-summary{display:flex;align-items:center;justify-content:center;min-width:0;gap:4px}
+.worship-prayer-total{font-size:.88rem}
+.worship-prayer-total bdi{margin-inline-start:5px;font-variant-numeric:tabular-nums}
+.worship-screen>.card>.worship-actions{justify-content:center}
+.worship-prayers{display:grid;gap:8px}
+.worship-prayer-group+.worship-prayer-group,.worship-prayers>.line-button+.line-button{border-top:1px solid var(--line);padding-top:8px}
+.worship-prayer{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:4px 8px}
+.worship-prayer.is-active{background:var(--accent-soft);border-radius:10px}
+.worship-prayer-name{display:grid;gap:1px;min-width:0}
+.worship-prayer-name small{line-height:1.3}
+.worship-prayer-name small,.worship-source{color:var(--ink-muted)}
+.worship-remembrance>summary{display:flex;align-items:center;gap:4px 8px;min-height:44px;cursor:pointer;padding:6px 8px;font-weight:600;list-style:none}
+.worship-remembrance>summary>span{flex:1;min-width:0;overflow-wrap:break-word}
+.worship-remembrance>summary::-webkit-details-marker{display:none}
+.worship-remembrance[open]>summary>svg{transform:rotate(180deg)}
+.worship-remembrance>summary>.muted{margin-inline-start:auto;font-size:.85em;font-weight:400}
+.worship-counter{border-top:1px solid var(--line);padding-block:10px;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0}
+.worship-counter p{margin:0;overflow-wrap:break-word;font-size:1.06rem;line-height:1.75}
+.worship-counter .worship-recitation{white-space:pre-line}
+.worship-counter-footer{justify-content:space-between}
+.worship-references{min-width:0;font-size:.85rem}
+.worship-references>summary{display:flex;align-items:center;gap:6px;min-height:44px;color:var(--brand);cursor:pointer;list-style:none}
+.worship-references>summary::-webkit-details-marker{display:none}
+.worship-reference-links{display:grid;gap:4px;min-width:0}
+.worship-reference-links>a:not(.icon-button){color:var(--brand)}
+.worship-counter-buttons bdi,.worship-remembrance bdi{font-variant-numeric:tabular-nums}
+.worship-source{text-decoration:none}
+.worship-reader-navigation{display:flex;align-items:center;justify-content:center;gap:7px;color:var(--ink-muted);font-size:.83rem}
+.worship-jump{margin-block-end:3px}
+.worship-reader-tools{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;padding-block-end:7px;min-width:0}
+.worship-reader-tools .worship-jump{flex:1 1 160px;width:0;min-width:0;max-width:100%}
+.worship-library,.worship-library-groups,.worship-reader{display:grid;grid-template-columns:minmax(0,1fr);min-width:0}
+.worship-remembrance{min-width:0}
+.worship-library>.worship-remembrance+.worship-remembrance{border-block-start:1px solid var(--line)}
+.worship-library-groups{padding-inline-start:7px}
+.worship-moment{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:start;gap:4px;min-width:0}
+.worship-library>.worship-moment+.worship-moment,.worship-catalog-row{border-block-start:1px solid var(--line)}
+.worship-prayer-tools{justify-content:end;gap:5px}
+.worship-ward{min-width:0;padding-inline:8px;font-weight:600}
+.worship-moment-link{color:var(--brand);padding-inline:8px}
+.worship-marked{color:var(--brand)}
+.worship-panel{padding-inline:12px;border-inline-start:1px solid var(--line)}
+.worship-optional-fast>summary{width:fit-content;margin-inline:auto;padding-inline:8px}
+.worship-fast-actions,.worship-fast-pause{justify-content:center}
+.worship-fast-pause{display:flex;align-items:center;gap:7px;text-align:center;font-size:.9rem}
+.worship-toggle{display:flex;align-items:center;min-height:44px;gap:10px;cursor:pointer}
+.worship-toggle input{width:18px;height:18px;min-height:18px;flex:none;accent-color:var(--brand)}
+.worship-today>button{flex:none}
+.prayer-session-tasks{display:grid;min-width:0;margin:0;padding:0;list-style:none;color:var(--ink);font-size:.94rem;text-align:start}
+.prayer-session-phase{min-width:0}
+.prayer-session-phase+.prayer-session-phase{border-block-start:1px solid var(--line)}
+.prayer-phase-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px}
+.prayer-phase-label{padding:4px 6px;line-height:1.45}
+.prayer-phase-label:has(input:disabled){cursor:default}
+.prayer-session-phase.is-done>.prayer-phase-row .prayer-phase-label{color:var(--brand)}
+.prayer-phase-row .prayer-phase-details{border:0;background:transparent;color:var(--brand)}
+.prayer-phase-details[aria-expanded="true"]>svg{transform:rotate(180deg)}
+.prayer-phase-body:not([hidden]){display:grid;gap:6px;min-width:0;padding:2px 8px 10px}
+.prayer-phase-body>.worship-counter{padding-inline:4px}
+.prayer-phase-body>.worship-remembrance+.worship-remembrance{border-block-start:1px solid var(--line)}
+.prayer-phase-reference{display:grid;gap:4px;padding:7px 8px 5px;color:var(--ink-muted);overflow-wrap:anywhere}
+.prayer-phase-reference a,.prayer-phase-body .worship-source:not(.icon-button){width:fit-content;max-width:100%;color:var(--brand)}

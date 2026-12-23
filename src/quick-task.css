@@ -1,0 +1,53 @@
+
+.quick-task-sheet { max-inline-size: min(500px, calc(100% - 16px)); }
+.quick-task-mode { min-block-size: 44px; padding-inline: 6px; font-size: .8rem; white-space: nowrap; }
+.quick-task-fields { display: grid; gap: 11px; min-inline-size: 0; }
+.quick-task-fields .field { min-inline-size: 0; }
+.quick-task-context {
+  display: grid;
+  gap: 4px;
+  color: var(--ink-muted);
+  font-size: .85rem;
+}
+.quick-task-context p { display: flex; align-items: flex-start; gap: 6px; min-inline-size: 0; }
+.quick-task-context p > svg { margin-block-start: 2px; color: var(--brand); }
+.quick-task-context p > span { min-inline-size: 0; overflow-wrap: anywhere; }
+.quick-task-options { display: grid; gap: 6px; min-inline-size: 0; }
+.quick-task-options[data-paired] { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+.quick-task-options:empty { display: none; }
+.quick-task-options :is(input, select) { inline-size: 100%; }
+.quick-task-category-value, .quick-task-categories > div {
+  display: flex;
+  align-items: center;
+  min-block-size: 44px;
+  min-inline-size: 0;
+  border-radius: var(--small-radius);
+  background: var(--surface-muted);
+}
+.quick-task-category-value { padding-inline: 9px; overflow-wrap: anywhere; }
+.quick-task-categories { min-inline-size: 0; padding: 0; margin: 0; border: 0; }
+.quick-task-categories legend { padding: 0 0 4px; font-size: .84rem; font-weight: 650; }
+.quick-task-categories button {
+  flex: 1 1 50%;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding: 3px 5px;
+  border: 0;
+  border-radius: var(--small-radius);
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: .78rem;
+  overflow-wrap: anywhere;
+}
+.quick-task-categories button[aria-pressed=true] { color: var(--brand); background: var(--accent-soft); font-weight: 700; }
+.quick-task-preview { color: var(--ink-muted); font-size: .83rem; line-height: 1.45; overflow-wrap: anywhere; }
+.quick-task-preview strong { color: var(--ink); }
+.quick-task-risk { min-block-size: 44px; }
+.quick-task-footer { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.quick-task-footer button { min-block-size: 44px; max-inline-size: 100%; }
+.quick-task-footer > .button-primary { flex: 1; }
+@media (max-width: 350px) {
+  .quick-task-sheet .sheet-frame-with-footer > header, .quick-task-sheet .sheet-body { padding-inline: 10px; }
+  .quick-task-mode > svg { display: none; }
+}
+

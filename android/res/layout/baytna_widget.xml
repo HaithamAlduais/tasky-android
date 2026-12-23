@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:layoutDirection="rtl" android:orientation="vertical" android:padding="8dp" android:background="@drawable/widget_surface">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="44dp" android:gravity="center_vertical" android:orientation="horizontal">
+        <ImageButton android:id="@+id/widget_previous" android:layout_width="40dp" android:layout_height="match_parent"
+            android:background="@android:color/transparent" android:contentDescription="@string/baytna_widget_prev" android:src="@drawable/widget_chevron_right" />
+        <TextView android:id="@+id/widget_title" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+            android:gravity="center" android:singleLine="true" android:ellipsize="end" android:fontFamily="sans-serif-medium"
+            android:textSize="16sp" android:textColor="@color/widget_text" android:text="@string/baytna_widget_name" />
+        <ImageButton android:id="@+id/widget_next" android:layout_width="40dp" android:layout_height="match_parent"
+            android:background="@android:color/transparent" android:contentDescription="@string/baytna_widget_next" android:src="@drawable/widget_chevron_left" />
+        <ImageButton android:id="@+id/widget_refresh" android:layout_width="40dp" android:layout_height="match_parent"
+            android:background="@android:color/transparent" android:contentDescription="@string/baytna_widget_refresh" android:src="@drawable/widget_refresh" />
+    </LinearLayout>
+
+    <TextView android:id="@+id/widget_subtitle" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center" android:singleLine="true" android:ellipsize="end" android:textSize="12sp" android:textColor="@color/widget_muted"
+        android:paddingBottom="5dp" android:visibility="gone" />
+    <TextView android:id="@+id/widget_empty" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center" android:padding="10dp" android:textSize="14sp" android:textColor="@color/widget_muted"
+        android:text="@string/baytna_widget_description" />
+    <LinearLayout android:id="@+id/widget_rows" android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:orientation="vertical" />
+</LinearLayout>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_surface">#1A261F</color>
+    <color name="widget_row">#27372F</color>
+    <color name="widget_text">#ECF4EF</color>
+    <color name="widget_muted">#B8CBBC</color>
+    <color name="widget_accent">#DBF5E6</color>
+    <color name="widget_action_surface">#304F40</color>
+    <style name="WidgetExpenseTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:colorAccent">#BBE6CD</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+</resources>

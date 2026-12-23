@@ -1,0 +1,26 @@
+// Fetches LiteRT-LM and everything it needs at runtime into ./libs (AARs and JARs) for Tasky's hand-built APK.
+repositories { google(); mavenCentral() }
+// Libraries built for any JVM also run on Android.
+class AndroidTakesJvm implements AttributeCompatibilityRule<TargetJvmEnvironment> {
+  void execute(CompatibilityCheckDetails<TargetJvmEnvironment> details) {
+    if (details.consumerValue?.name == 'android' && details.producerValue?.name == 'standard-jvm') details.compatible()
+  }
+}
+dependencies.attributesSchema.attribute(TargetJvmEnvironment.TARGET_JVM_ENVIRONMENT_ATTRIBUTE).compatibilityRules.add(AndroidTakesJvm)
+configurations {
+  engine {
+    canBeConsumed = false
+    canBeResolved = true
+    attributes {
+      attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage, Usage.JAVA_RUNTIME))
+      attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category, Category.LIBRARY))
+      attribute(Attribute.of('org.jetbrains.kotlin.platform.type', String), 'jvm')
+      attribute(TargetJvmEnvironment.TARGET_JVM_ENVIRONMENT_ATTRIBUTE, objects.named(TargetJvmEnvironment, TargetJvmEnvironment.ANDROID))
+    }
+  }
+}
+dependencies { engine 'com.google.ai.edge.litertlm:litertlm-android:0.20.1' }
+tasks.register('fetch', Copy) {
+  from configurations.engine
+  into(project.property('out'))
+}

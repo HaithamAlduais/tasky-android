@@ -1,0 +1,22 @@
+.tasky-nav { display: flex; align-items: center; justify-content: center; gap: clamp(3px, 1.2vw, 10px); min-inline-size: 0; }
+.tasky-nav-pill.tasky-nav-pill { display: flex; align-items: center; gap: 1px; padding: 2px; margin: 0;
+  inline-size: auto; min-inline-size: 0; border-radius: 10px; background: var(--surface-muted); }
+.tasky-nav-pill.tasky-nav-pill > button { display: inline-grid; place-items: center; flex: 0 0 auto; min-inline-size: 36px;
+  min-block-size: 40px; padding: 2px 6px; border: 0; border-radius: 8px; color: var(--ink-muted); background: transparent;
+  font-size: clamp(.73rem, 2.8vw, .86rem); white-space: nowrap; }
+.tasky-nav-pill.tasky-nav-pill > button[aria-pressed=true] { color: var(--brand); background: var(--surface); font-weight: 750; }
+.tasky-nav-pill.tasky-views > button { min-inline-size: 0; }
+.tasky-nav-pill.tasky-task-groups { padding-inline: 3px; }
+.today-meta .tasky-date { display: block; min-inline-size: 0; max-inline-size: min(42vw, 20rem); min-block-size: 44px; padding: 0 2px;
+  border: 0; background: transparent; color: var(--ink); text-align: start; touch-action: none; user-select: none; white-space: nowrap; }
+.today-meta .tasky-date time { display: block; overflow: hidden; text-overflow: ellipsis; }
+.today-meta .tasky-date[data-hijri] { color: var(--brand); }
+.tasky-date:focus-visible { outline-offset: -2px; }
+.tasky-calendar > .week-time-window { block-size: clamp(250px, calc(100dvh - 135px), 920px); }
+.week-time-window[data-single-day] { --week-head-height: 0px; }
+.week-time-window[data-single-day] .week-time-grid { grid-template-rows: calc(var(--week-hour-height) * 24); }
+.tasky-event-time { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; color: var(--ink-muted); font-size: .84rem; }
+@media (max-width: 370px) {
+  .tasky-nav-pill.tasky-nav-pill > button { min-inline-size: 33px; padding-inline: 4px; }
+  .tasky-nav-pill.tasky-views > button { min-inline-size: 0; }
+}

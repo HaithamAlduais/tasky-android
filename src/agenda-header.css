@@ -1,0 +1,51 @@
+.brand-bar.agenda-app-header { display: block; justify-items: normal; padding: 6px var(--space-page) 6px; border-block-end: 1px solid var(--line); }
+.agenda-header-top { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: clamp(4px, 1vw, 10px); align-items: center;
+  inline-size: 100%; max-inline-size: 520px; margin-inline: auto; }
+.agenda-spaces, .agenda-calendar-meta { display: flex; align-items: center; min-inline-size: 0; }
+.agenda-spaces { border-radius: 13px; padding: 2px; background: var(--surface-muted); }
+.agenda-primary-action { display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 0; touch-action: none;
+  inline-size: 44px; min-inline-size: 44px; min-block-size: 44px; padding: 0; border: 0; border-radius: 12px;
+  background: transparent; color: var(--ink); cursor: pointer; transition: color .15s ease, transform .15s ease; }
+.agenda-primary-action[data-add], .agenda-primary-action[data-running] { color: var(--brand); }
+.agenda-primary-action[data-add] small { margin-block-start: -2px; font-size: .6rem; font-weight: 700; line-height: 1.1; white-space: nowrap; color: inherit; }
+.agenda-primary-action:active { transform: translateY(2px); }
+.agenda-primary-action:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+.agenda-context-bar { display: flex; inline-size: 100%; max-inline-size: 520px; min-inline-size: 0; align-items: center; justify-content: center;
+  gap: 6px; margin: 4px auto 0; padding-block-start: 2px; }
+.agenda-calendar-meta { flex: 1 1 auto; justify-content: center; gap: 2px; min-inline-size: 0; }
+.agenda-context-bar .tasky-date { min-inline-size: 0; min-block-size: 40px; padding-inline: 4px; border: 0;
+  background: transparent; color: var(--ink-muted); font-size: .78rem; touch-action: none; white-space: nowrap; }
+.agenda-context-bar .tasky-date time { display: block; overflow: hidden; text-overflow: ellipsis; }
+.agenda-context-bar .tasky-date[data-hijri] { color: var(--brand); }
+.agenda-location-button { display: flex; flex: 0 1 auto; min-inline-size: 36px; min-block-size: 40px; align-items: center; gap: 3px;
+  padding-inline: 3px; border: 0; border-radius: 8px; color: var(--ink-muted); background: transparent; font-size: .72rem; }
+.agenda-location-button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.agenda-location-button[data-provisional] svg { color: var(--warning, #b7791f); }
+.agenda-header-control:focus-visible, .agenda-context-bar .tasky-date:focus-visible { outline-offset: -2px; }
+.tasky-settings-actions { display: grid; gap: 6px; }
+.tasky-settings-actions > button { justify-content: start; min-block-size: 46px; }
+@media (max-width: 350px) {
+  .brand-bar.agenda-app-header { padding-inline: 8px; }
+  .agenda-context-bar { gap: 3px; }
+}
+.agenda-reduced-day { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 3px; min-block-size: 34px; padding-inline: 6px;
+  border: 0; border-radius: 8px; background: transparent; color: var(--ink-muted); font-size: .72rem; white-space: nowrap; }
+.agenda-reduced-day[aria-pressed=true] { background: var(--accent-soft); color: var(--brand); font-weight: 700; }
+.agenda-reduced-day:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+.agenda-reduced-day { justify-content: center; min-inline-size: 34px; padding-inline: 0; }
+
+/* Header B+C: a large section title with the date under it, the view tabs in one strip, and the spaces in a bottom bar. */
+.agenda-header-top { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+.agenda-header-title { display: flex; flex-direction: column; align-items: flex-start; min-inline-size: 0; padding-block-start: 2px; }
+.agenda-header-name { margin: 0; font-size: 1.45rem; font-weight: 700; line-height: 1.25; color: var(--ink); }
+.agenda-title-meta { display: flex; min-inline-size: 0; max-inline-size: 100%; }
+.agenda-title-meta .agenda-calendar-meta { justify-content: flex-start; gap: 0; margin-inline-start: -4px; }
+.agenda-title-meta .tasky-date { min-inline-size: 0; min-block-size: 28px; padding-inline: 4px; border: 0; background: transparent;
+  color: var(--ink-muted); font-size: .8rem; touch-action: none; white-space: nowrap; }
+.agenda-title-meta .tasky-date[data-hijri] { color: var(--brand); }
+.agenda-title-meta .agenda-location-button, .agenda-title-meta .agenda-reduced-day { min-block-size: 28px; }
+.agenda-context-bar { margin-block-start: 6px; }
+
+.app-shell-ready { --nav-bar-height: 64px; padding-block-end: calc(var(--nav-bar-height) + env(safe-area-inset-bottom)); }
+.agenda-add-choices { display: grid; gap: 6px; }
+.agenda-add-choices > button { justify-content: start; min-block-size: 46px; }

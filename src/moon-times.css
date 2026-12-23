@@ -1,0 +1,23 @@
+.moon-times-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-inline-size: 0;
+  min-block-size: 32px;
+  padding: 1px 5px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-muted);
+  font-size: .75rem;
+  white-space: nowrap;
+}
+.moon-times-trigger > svg { color: var(--brand); }
+.moon-times-trigger > span { overflow: hidden; text-overflow: ellipsis; }
+.moon-times-trigger:focus-visible { outline-offset: -2px; }
+.moon-times-date { display: flex; flex-wrap: wrap; gap: 2px 12px; color: var(--ink-muted); font-size: .85rem; }
+.moon-times-date > time { color: var(--ink); font-weight: 700; }
+.moon-times-values { display: grid; gap: 8px; margin: 12px 0 8px; }
+.moon-times-values > div { display: flex; justify-content: space-between; align-items: baseline; gap: 5px; }
+.moon-times-values dd { margin: 0; color: var(--brand); font-weight: 700; font-variant-numeric: tabular-nums; }
+@media (hover: hover) { .moon-times-trigger:hover { background: var(--surface-muted); } }

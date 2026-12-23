@@ -1,0 +1,41 @@
+.task-goal-group[data-goal-order-id] {
+  position: relative;
+}
+.task-goal-group[data-goal-order-dragging] {
+  border-color: var(--brand);
+  background: var(--accent-soft);
+  opacity: .72;
+}
+.task-goal-group[data-goal-order-edge]::after {
+  position: absolute;
+  z-index: 1;
+  inset-inline: 6px;
+  block-size: 4px;
+  border-radius: 999px;
+  background: var(--brand);
+  content: '';
+  pointer-events: none;
+}
+.task-goal-group[data-goal-order-edge='before']::after {
+  inset-block-start: -6px;
+}
+.task-goal-group[data-goal-order-edge='after']::after {
+  inset-block-end: -6px;
+}
+.goal-drag-handle.icon-button {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.goal-drag-handle.icon-button[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--brand);
+  cursor: grabbing;
+}
+@media (max-width: 340px) {
+  .task-goal-group > .task-tree-row > .task-tree-actions:has(> .goal-drag-handle) {
+    flex-direction: column;
+  }
+}

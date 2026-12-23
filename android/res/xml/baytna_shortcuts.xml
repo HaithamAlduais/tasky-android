@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+  <shortcut android:shortcutId="new-note" android:enabled="true"
+      android:icon="@drawable/icon_baytna" android:shortcutShortLabel="@string/note_shortcut">
+    <intent android:action="app.baytna.life.NEW_NOTE" android:targetPackage="app.baytna.life"
+        android:targetClass="app.baytna.life.MainActivity" />
+  </shortcut>
+</shortcuts>

@@ -1,0 +1,37 @@
+.home-agenda-toolbar:has(> .task-assistant-entry) {
+  grid-template-columns: minmax(0, 1fr) 44px;
+  align-items: start;
+}
+.task-assistant-entry { background: transparent; border-color: transparent; color: var(--brand); }
+.task-assistant-sheet .sheet-body { display: grid; }
+.task-assistant-history {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-block-size: min(45dvh, 330px);
+  max-block-size: 56dvh;
+  overflow: auto;
+}
+.task-assistant-examples { display: grid; justify-items: start; gap: 6px; }
+.task-assistant-examples p { margin: 0 0 4px; color: var(--ink-muted); }
+.task-assistant-examples .button { max-inline-size: 100%; text-align: start; }
+.task-assistant-message {
+  justify-self: start;
+  max-inline-size: 90%;
+  min-inline-size: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--surface-muted);
+}
+.task-assistant-message[data-user] { justify-self: end; background: var(--accent-soft); }
+.task-assistant-message p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.task-assistant-message button { margin-block-start: 4px; text-align: start; }
+.task-assistant-input { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: end; gap: 6px; }
+.task-assistant-input textarea { min-inline-size: 0; resize: vertical; }
+.task-assistant-input .button { min-block-size: 44px; padding: 0; justify-content: center; }
+.task-assistant-actions { display: flex; gap: 2px; }
+.task-assistant-actions .icon-button[aria-pressed=true] { color: var(--brand); }
+.task-assistant-message[data-problem] { background: transparent; border: 1px solid var(--line, #0002); color: var(--ink-muted); }
+.task-assistant-message[data-local] p { color: var(--text, inherit); }
+.hermes-settings-note { margin: 0; color: var(--ink-muted); font-size: .9rem; }
+.hermes-settings-ok { margin: 0; color: var(--brand); }

@@ -1,0 +1,27 @@
+.connected-assistants { display: grid; gap: 12px; min-inline-size: 0; }
+.connected-assistants p { margin: 0; }
+.connected-assistants-state { display: flex; align-items: start; gap: 10px; }
+.connected-assistants-state > div { min-inline-size: 0; }
+.connected-assistants-state p, .connected-assistants-help { color: var(--ink-muted, var(--tr-muted)); font-size: .9rem; }
+.connected-assistants-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 42px;
+  block-size: 42px;
+  border-radius: 12px;
+  color: var(--brand, var(--tr-accent));
+  background: var(--accent-soft, var(--tr-soft));
+}
+.connected-assistants-grants { margin: 0; }
+.connected-assistants-grants > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding-block: 6px;
+  border-block-start: 1px solid var(--line, var(--tr-line));
+  overflow-wrap: anywhere;
+}
+.connected-assistants-grants dd { margin: 0; text-align: end; }
+.connected-assistants-confirm { display: grid; gap: 8px; }
+.connected-assistants .button { min-block-size: 44px; justify-self: start; }

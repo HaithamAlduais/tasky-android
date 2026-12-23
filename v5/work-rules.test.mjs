@@ -1,0 +1,88 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {seed,makePlan} from './model.mjs';
+import {previewPlan,snapshot} from './exchange.mjs';
+import {revisions} from './mutations.mjs';
+import {canStart,workWeek,shortages,returnedMinutes} from './work-rules.mjs';
+import {timeBudget,restBalance} from './time-budget.mjs';
+import {recordTaskMinutes} from '../src/task-actions.mjs';
+const day='2026-12-23',early=new Date(day+'T03:00Z'),late=new Date(day+'T05:30Z');
+const base={...seed(),freedom:true,balanced:true,calendarOnly:true,tasks:[],goals:[],demo:false,weekTargets:{'عمل':1200},focusDays:{}};
+const t={id:'a',title:'عمل',minutes:120,priority:4,importance:3,area:'عمل',earliest:day,preferredStart:'08:00'};
+const row=(task,now=early)=>makePlan({...base,tasks:[task]},day,now).tasks.a;
+const span=r=>r.bookings.map(b=>[b.start,b.end]);
+test('preferred, missed with progress, recurring occurrence isolated',()=>{
+ assert.deepEqual(span(row(t)),[[480,600]]);
+ assert.ok(canStart(t,day,350));
+ assert.deepEqual(span(row(recordTaskMinutes(t,undefined,20,day),late)),[[510,610]]);
+ const series=recordTaskMinutes({...t,repeat:{days:[3,4],from:day,until:'2026-12-24'}},day,20,day);
+ assert.deepEqual(span(row(series,late)),[[510,610],[480,600]]);
+ assert.equal(series.occurrenceProgress[day].doneMinutes,20);
+});
+test('binding Wednesday release, local, repeats and protected appointments',()=>{
+ const hard={...t,preferredStart:undefined,notBeforeTime:'08:00'};
+ assert.deepEqual(span(row(hard)),[[480,600]]);
+ assert.ok(!canStart(hard,day,479)&&canStart(hard,day,480)&&canStart(hard,'2026-12-24',330));
+ assert.ok(!canStart({...hard,repeat:{days:[3,4],from:day}},'2026-12-24',330));
+ const fixed={...t,id:'f',preferredStart:undefined,fixedDay:day,anchor:{start:{id:'clock',minute:480}},minutes:30};
+ const p=makePlan({...base,tasks:[fixed,hard]},day,early);
+ assert.deepEqual(span(p.tasks.a),[[510,630]]);
+ assert.deepEqual(span(p.tasks.f),[[480,510]]);
+});
+const workReductions=[{id:'r',from:'2026-12-30',until:'2027-01-08',percent:50}];
+test('partial/full week returns capacity to rest, protects fixed, warns and ends without catch-up',()=>{
+ const date='2027-01-02',now=new Date(date+'T03:00Z');
+ const a={...t,earliest:date,due:'2027-01-08',minutes:720,urgent:true};
+ const f={...t,earliest:date,id:'f',preferredStart:undefined,fixedDay:date,anchor:{start:{id:'clock',minute:480}},minutes:30};
+ const data={...base,tasks:[a,f],workReductions};
+ assert.equal(workWeek(data,'2026-12-31').effective,943);
+ assert.equal(workWeek(data,date).effective,600);
+ assert.equal(workWeek(data,'2027-01-09').effective,1200);
+ const p=makePlan(data,date,now),q=makePlan({...data,workReductions:[]},date,now);
+ assert.deepEqual(p.days[0].blocks,q.days[0].blocks);
+ assert.deepEqual(span(p.tasks.f),span(q.tasks.f));
+ const budget=timeBudget(data,p,date);
+ assert.equal(budget.rest,720*7+600);
+ assert.equal(restBalance(data,p,date).pool,720+returnedMinutes(data,date));
+ assert.equal(budget.rows.find(r=>r.area==='عمل').booked,600);
+ assert.equal(shortages(data,p)[0]?.missing,150);
+ assert.equal(a.minutes,720);
+});
+test('real JSON, export, revision edits, deletes, invalid mixtures and legacy',()=>{
+ const now=new Date('2026-12-21T03:00Z');
+ const run=(d,x)=>({...d,...previewPlan(d,JSON.stringify(x),now).fields});
+ const input=JSON.parse(readFileSync(new URL('../Tasky-7.8-Example.json',import.meta.url),'utf8').replace(/^\uFEFF/,''));
+ const d=run(base,input),s=snapshot(d,{},now);
+ assert.equal(s.summary.workReductions[1].weeks.length,3);
+ assert.equal(returnedMinutes(d,'2026-12-26','2027-01-15'),1800);
+ assert.equal(s.sections[2][1][1].notBeforeTime,'08:00');
+ const id=d.workReductions[0].id;
+ const update={version:2,batchId:'edit-r',revision:revisions(d).revision,changes:[{type:'workReduction',op:'update',id,set:{percent:25}},{type:'task',op:'update',id:d.tasks[0].id,set:{preferredStart:null,notBeforeTime:'09:00'}}]};
+ const e=run(d,update);
+ assert.equal(e.workReductions[0].percent,25);
+ assert.equal(e.tasks[0].notBeforeTime,'09:00');
+ assert.equal(run(e,{version:2,batchId:'del-r',revision:revisions(e).revision,changes:[{type:'workReduction',op:'delete',id}]}).workReductions.length,1);
+ assert.throws(()=>run(d,{...input,batchId:'dup'}),/تتداخل/);
+ assert.throws(()=>run(base,{title:'رفض',preferredStart:'08:00',notBeforeTime:'07:00'}));
+ assert.equal(run(base,{title:'عادية'}).tasks.length,1);
+});
+
+test('missed recurrence without progress, no duplicate, next occurrence unaffected',()=>{
+ const series={...t,repeat:{days:[3,4],from:day,until:'2026-12-24'}};
+ assert.deepEqual(span(row(series,late)),[[510,630],[480,600]]);
+ const blocked={...series,preferredStart:undefined,notBeforeTime:'08:00'};
+ assert.deepEqual(span(row(blocked)),[[480,600],[480,600]]);
+});
+test('full relief, current-day light mode and first normal week remain distinct',()=>{
+ const date='2027-01-02',now=new Date(date+'T03:00Z');
+ const task={...t,earliest:date,urgent:true,due:'2027-01-08'};
+ const data={...base,tasks:[task],workReductions:[{...workReductions[0],percent:100}]};
+ const p=makePlan(data,date,now);
+ assert.equal(p.tasks.a.bookings.length,0);
+ assert.equal(shortages(data,p)[0].missing,120);
+ assert.equal(snapshot(data,{},now).summary.workWeek.effective,0);
+ assert.equal(workWeek(data,'2027-01-09').effective,1200);
+ assert.equal(workWeek({...base,lightDay:date},date).effective,1200);
+ assert.equal(workWeek({...data,lightDay:date},date).effective,0);
+});

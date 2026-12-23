@@ -1,0 +1,75 @@
+.money-decision-fields {
+  display: grid;
+  gap: 0.75rem;
+  min-inline-size: 0;
+}
+
+fieldset.money-decision-fields {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+}
+
+.money-decision-date-amount, .money-decision-comparison {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.money-decision-fields .field, .money-decision-fields input, .money-decision-fields select {
+  min-inline-size: 0;
+}
+
+.money-decision-date-amount .button {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.money-decision-fields .button {
+  min-block-size: 44px;
+}
+
+.money-decision-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 44px;
+}
+
+.money-decision-check input {
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+  min-block-size: 0;
+  flex: none;
+}
+
+.money-decision-result {
+  border-collapse: collapse;
+  inline-size: 100%;
+  text-align: start;
+}
+
+.money-decision-result caption {
+  text-align: start;
+  font-weight: 700;
+  padding-block-end: 0.5rem;
+}
+
+.money-decision-result th, .money-decision-result td {
+  text-align: start;
+  padding: 0.4rem 0.2rem;
+  vertical-align: top;
+}
+
+.money-decision-parts {
+  padding-inline-start: 1rem;
+  margin: 0.25rem 0;
+}
+
+@media (max-width: 380px) {
+  .money-decision-date-amount {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

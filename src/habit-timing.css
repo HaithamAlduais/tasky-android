@@ -1,0 +1,10 @@
+.habit-timing-options { display: grid; gap: 8px; }
+.habit-timing-segments { display: flex; flex-wrap: wrap; gap: 4px; }
+.habit-timing-segments > button { flex: 1 1 auto; min-inline-size: 0; min-block-size: 44px; border: 1px solid var(--line);
+  border-radius: 8px; padding: 4px 9px; background: var(--surface); color: var(--ink); font-size: .82rem; }
+.habit-timing-segments > button[aria-pressed='true'] { background: var(--accent-soft); color: var(--brand); border-color: var(--brand); }
+.quick-habit-fields > .schedule-picker-row { align-items: end; }
+.quick-habit-fields .habit-duration-field input { grid-column: 1 / -1; min-block-size: 18px; padding: 0; border: 0; border-radius: 0;
+  background: transparent; color: var(--ink); font-size: .83rem; font-weight: 650; line-height: 1.2; text-align: start; }
+.quick-habit-fields .habit-duration-field input:focus { outline: none; box-shadow: none; }
+.habit-duration-field:focus-within { border-color: var(--brand); outline: 1px solid var(--brand); }

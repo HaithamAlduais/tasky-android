@@ -1,0 +1,16 @@
+.relationships-list{list-style:none;padding:0;margin:0;min-width:0}
+.relationships-list>li{display:flex;align-items:center;gap:8px;min-width:0}
+.relationships-list .line-button{flex:1;width:auto}
+.relationships-list li>.button,.relationships-list li>small{flex:none}
+.relationships-workspace .line-button small{overflow-wrap:anywhere}
+.relationships-period-row{display:flex;align-items:center;gap:8px;min-width:0}
+.relationships-period-row .line-button{flex:1;min-width:0}
+.relationships-period-row .icon-button{flex:none}
+.relationships-group h3{margin:0 0 4px;font-size:.9rem;color:var(--ink-muted)}
+@media(max-width:350px){.relationships-list>li{align-items:start;flex-wrap:wrap}.relationships-list .line-button{flex-basis:100%}}
+.relationships-weak{color:var(--ink-muted);font-style:normal}
+.relationships-period-row>span{display:grid;min-width:0}
+
+.relationships-group h3 small { color: var(--ink-muted); font-weight: 400; }
+.relationships-empty { display: flex; align-items: center; gap: 6px; margin: 4px 0 8px; font-size: .82rem; }
+.relationships-more > summary { cursor: pointer; color: var(--brand); font-weight: 600; padding-block: 6px; }

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="focus_blocking_service_name">Tasky · حظر تطبيقات التركيز</string>
+  <string name="focus_blocking_service_description">تستخدم Tasky اسم التطبيق المفتوح لتطبيق قائمة السماح أثناء وقت التركيز. إذا فتحت تطبيقًا خارج القائمة، تعيدك Tasky إلى الشاشة الرئيسية. لا تقرأ محتوى الشاشة أو تلمس أزرار التطبيقات. يمكنك إيقاف الحظر من هذه الإعدادات في أي وقت.</string>
+  <string name="focus_blocking_settings_unavailable">تعذّر فتح إعدادات تسهيل الاستخدام.</string>
+</resources>

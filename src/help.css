@@ -1,0 +1,22 @@
+.sheet-actions, .with-help {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.sheet-actions { flex: none; }
+.with-help > :not(.icon-button) { min-width: 0; }
+
+.icon-button.help-tour-trigger {
+  color: var(--brand);
+  border-color: transparent;
+  background: transparent;
+}
+
+.help-tour-trigger { background: var(--accent-soft); border-radius: 50%; }
+.field-heading { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.field-heading label { font-size: .94rem; font-weight: 700; overflow-wrap: break-word; }
+
+.action-icon { flex: none; margin-inline-end: .2em; }
+:is(.button, .icon-button, .finance-button, .link-button) > .action-icon { margin-inline-end: 0; }

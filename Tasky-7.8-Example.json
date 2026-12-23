@@ -1,0 +1,52 @@
+{
+  "version": 2,
+  "batchId": "family-2026-27",
+  "changes": [
+    {
+      "type": "workReduction",
+      "op": "create",
+      "set": {
+        "from": "2026-12-26",
+        "until": "2026-12-31",
+        "percent": 50
+      }
+    },
+    {
+      "type": "workReduction",
+      "op": "create",
+      "set": {
+        "from": "2027-01-01",
+        "until": "2027-01-15",
+        "percent": 50
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "title": "بناء Agent قنوات الفيديو",
+      "area": "عمل",
+      "minutes": 120,
+      "earliest": "2026-12-22",
+      "preferredStart": "08:00",
+      "due": "2026-12-24"
+    },
+    {
+      "title": "استخدام الاشتراك",
+      "area": "عمل",
+      "minutes": 60,
+      "earliest": "2026-12-23",
+      "notBeforeTime": "08:00"
+    },
+    {
+      "title": "متابعة القنوات",
+      "area": "عمل",
+      "minutes": 30,
+      "earliest": "2026-12-24",
+      "repeatDays": [
+        4
+      ],
+      "repeatUntil": "2027-01-14",
+      "preferredStart": "08:00"
+    }
+  ]
+}

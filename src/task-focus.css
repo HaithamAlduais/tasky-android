@@ -1,0 +1,207 @@
+.task-focus-screen {
+  position: fixed;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100dvh;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--bg);
+  color: var(--ink);
+}
+.task-focus-screen::backdrop { background: var(--bg); }
+.task-focus-layout {
+  display: grid;
+  align-content: start;
+  gap: clamp(10px, 3vw, 18px);
+  max-inline-size: 690px;
+  min-inline-size: 0;
+  margin-inline: auto;
+  padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+    max(20px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+.task-focus-header {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  min-block-size: 48px;
+}
+.task-focus-header h1 { font-size: 1.12rem; text-align: center; }
+.task-focus-screen :is(.focus-back, .focus-start, .focus-finish) {
+  display: grid;
+  place-items: center;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--brand);
+}
+.task-focus-screen .focus-start { justify-self: end; }
+
+.focus-clock {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: clamp(14px, 5vw, 27px);
+  border-radius: var(--card-radius);
+  background: var(--accent-soft);
+  text-align: center;
+}
+.focus-clock[data-break] { background: var(--surface-muted); }
+.focus-clock-label { color: var(--brand); font-size: .9rem; font-weight: 700; }
+.focus-clock-time {
+  font-size: clamp(2.7rem, 13vw, 4rem);
+  font-weight: 650;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.04em;
+}
+.focus-clock-detail {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  color: var(--ink-muted);
+  font-size: .83rem;
+  overflow-wrap: anywhere;
+}
+.focus-clock-progress {
+  inline-size: min(100%, 220px);
+  block-size: 4px;
+  margin-block: 5px 2px;
+  accent-color: var(--brand);
+}
+.focus-clock-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  padding-block-start: 3px;
+}
+.focus-clock-actions .button { min-block-size: 44px; padding-inline: 9px; }
+.focus-stage-toggle { background: var(--surface); color: var(--brand); }
+
+.focus-active-list, .focus-choice-list {
+  display: grid;
+  min-inline-size: 0;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.focus-active-list { gap: 5px; }
+.focus-active-task {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 3px 8px;
+  min-inline-size: 0;
+  padding: 5px 8px;
+  border-radius: var(--small-radius);
+  background: var(--surface);
+}
+.focus-active-name {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.focus-active-name strong { font-size: .91rem; text-align: match-parent; }
+.focus-task-elapsed { color: var(--ink-muted); font-size: .76rem; }
+.focus-active-time {
+  min-inline-size: 0;
+  color: var(--brand);
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.focus-active-time[data-due] { color: var(--danger); }
+.focus-task-actions { display: flex; align-items: center; gap: 2px; }
+.focus-task-actions .focus-extend {
+  gap: 3px;
+  min-block-size: 44px;
+  padding-inline: 4px;
+  font-size: .83rem;
+  white-space: nowrap;
+}
+
+.focus-task-picker, .focus-options {
+  min-inline-size: 0;
+  border-radius: var(--card-radius);
+  background: var(--surface);
+}
+.focus-task-picker { padding: 5px 9px; }
+.focus-picker-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 44px;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 44px;
+}
+.focus-picker-heading h2 { font-size: .96rem; }
+.focus-picker-heading .focus-start { grid-column: 3; }
+.focus-picker-heading small { color: var(--ink-muted); font-size: .78rem; }
+.focus-choice-list, .focus-allowed {
+  max-block-size: 230px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.focus-choice-list li { min-inline-size: 0; }
+.focus-choice-list label, .focus-allowed label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+  min-inline-size: 0;
+  padding-inline: 4px;
+  cursor: pointer;
+}
+.focus-choice-list label bdi, .focus-allowed label bdi {
+  text-align: match-parent;
+  overflow-wrap: anywhere;
+}
+.focus-choice-list label small { color: var(--ink-muted); font-size: .78rem; }
+.focus-empty { padding: 4px 4px 9px; color: var(--ink-muted); font-size: .85rem; }
+.focus-options { display: grid; gap: 2px; padding: 5px 9px; }
+.focus-pomodoro, .focus-access summary {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  min-block-size: 44px;
+  padding: 4px;
+  cursor: pointer;
+}
+.focus-pomodoro > svg, .focus-access summary > svg { color: var(--brand); }
+.focus-pomodoro > span { display: grid; gap: 2px; min-inline-size: 0; }
+.focus-pomodoro small, .focus-access summary small { color: var(--ink-muted); font-size: .78rem; }
+.focus-access summary { grid-template-columns: 20px minmax(0, 1fr) auto 16px; list-style: none; }
+.focus-access summary::-webkit-details-marker { display: none; }
+.focus-access[open] summary > svg:last-child { transform: rotate(180deg); }
+.focus-access-body {
+  display: grid;
+  gap: 8px;
+  min-inline-size: 0;
+  padding: 6px 5px 9px;
+  color: var(--ink-muted);
+  font-size: .82rem;
+  overflow-wrap: anywhere;
+}
+.focus-access-settings { justify-self: start; }
+.focus-setting { display: flex; align-items: center; gap: 8px; min-block-size: 44px; color: var(--ink); cursor: pointer; }
+.focus-allowed { min-inline-size: 0; margin: 0; padding: 3px; border: 1px solid var(--line); border-radius: var(--small-radius); }
+.focus-allowed legend { padding-inline: 4px; }
+.focus-allowed label { color: var(--ink); }
+
+@media (max-width: 350px) {
+  .focus-active-task { grid-template-columns: minmax(0, 1fr) auto; }
+  .focus-task-actions { grid-column: 1 / -1; justify-content: end; }
+}
+@media (hover: hover) {
+  .task-focus-screen :is(.focus-back, .focus-start, .focus-finish):not(:disabled):hover,
+  .focus-choice-list label:hover, .focus-allowed label:hover { background: var(--surface-muted); }
+}

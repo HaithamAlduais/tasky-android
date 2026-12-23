@@ -1,0 +1,49 @@
+name: Tasky Android
+on:
+  push:
+    branches-ignore: [main, master, 'artifacts/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test-apk:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
+        with:
+          gradle-version: '9.4.1'
+          cache-disabled: true
+      - name: Install locked JS dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Test scheduler, app and Android state
+        run: node --test --test-concurrency=4 v5/*.test.mjs tests/*.test.mjs
+      - name: Prepare Android tools
+        shell: pwsh
+        run: |
+          $sdk = "$env:ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager.bat"
+          & $sdk 'platforms;android-37.0' 'build-tools;37.0.0'
+          if ($LASTEXITCODE -ne 0) { throw 'SDK setup failed' }
+      - name: Build and verify a test-only APK
+        shell: powershell
+        run: |
+          $n = [int]$env:GITHUB_RUN_NUMBER
+          ./scripts/ci-android.ps1 -VersionName "8.2.$n-test" -VersionCode (820 + $n)
+      - name: Upload to the private run
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Tasky-TEST-${{ github.run_number }}
+          path: artifacts/Tasky-TEST-*.apk
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0

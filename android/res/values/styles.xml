@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <style name="BaytnaTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+    <item name="android:colorAccent">#245A44</item>
+    <item name="android:windowBackground">#F6F6F1</item>
+    <item name="android:statusBarColor">#F6F6F1</item>
+    <item name="android:navigationBarColor">#F6F6F1</item>
+    <item name="android:windowLightStatusBar">true</item>
+    <item name="android:windowLightNavigationBar">true</item>
+    <item name="android:windowActionModeOverlay">true</item>
+  </style>
+  <style name="TaskAlarmTheme" parent="android:style/Theme.Material.NoActionBar">
+    <item name="android:colorAccent">#9FDDB7</item>
+    <item name="android:windowBackground">#151F19</item>
+    <item name="android:statusBarColor">#151F19</item>
+    <item name="android:navigationBarColor">#151F19</item>
+  </style>
+</resources>
