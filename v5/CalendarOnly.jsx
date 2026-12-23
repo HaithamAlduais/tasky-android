@@ -692,7 +692,7 @@ function CalendarOnly({boot}){
     <button className={data.activeSession?'active':''} onClick={()=>show('focus')}><Play fill="currentColor"/>{data.activeSession?'جلسة جارية':'تركيز'}</button>
     <button aria-pressed={light} onClick={()=>{patch(lighten(data,today,!light));message(light?'عادت سعة اليوم العادية':'خُفّضت سعة اليوم ونُقل الفرق إلى الأيام التالية')}}><Leaf/>{light?'تخفيف اليوم':'تخفيف'}</button>
   </nav>
-  {sheet&&<Sheet key={sheet.type} action={targetTrash} title={sheet.hisnOnly?'حصن المسلم':manageTitle||(sheet.newBlock?'فترة جديدة':sheet.type==='period'?sheet.event.title:sheet.type==='edit'?(sheet.item?.window?'تعديل الفترة':sheet.item?.id?'تعديل المهمة':'مهمة جديدة'):titles[sheet.type])} close={close}>
+  {sheet&&<Sheet key={sheet.type} presentation={sheet.type==='library'||sheet.type==='reader'||sheet.type==='period'&&['prayer','muhasaba'].includes(sheet.event?.kind)?'wird':undefined} action={targetTrash} title={sheet.hisnOnly?'حصن المسلم':manageTitle||(sheet.newBlock?'فترة جديدة':sheet.type==='period'?sheet.event.title:sheet.type==='edit'?(sheet.item?.window?'تعديل الفترة':sheet.item?.id?'تعديل المهمة':'مهمة جديدة'):titles[sheet.type])} close={close}>
    {sheet.type==='library'&&<WirdLibrary {...shared} Sheet={Sheet} Period={Period}/>}
    {['sleep','book','gym'].includes(sheet.type)&&<Track {...shared} kind={sheet.type}/>}
    {sheet.type==='manage'&&<EditRecord {...shared} entry={sheet} save={persistChange}/>}

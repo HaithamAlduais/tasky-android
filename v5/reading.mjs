@@ -78,15 +78,15 @@ export function segmentsOf(list){
 export function readingPlan(data,day,today,minute,blocks=[]){
  const {start,completed}=readingWeek(data,day);
  const end=shiftDate(start,6),debt=[],slots=[],eligible=[];
- const nowBlocks=blocks.filter(b=>b.prayer);
- const times=nowBlocks.length||!data.city?null:prayerTimesForDay(today,data.city);
+ const cutoffs=new Map(blocks.filter(b=>prayers.includes(b.prayer)&&Number.isFinite(b.quranUntil)).map(b=>[b.prayer,b.quranUntil]));
+ const times=cutoffs.size===prayers.length||!data.city?null:prayerTimesForDay(today,data.city);
  for(let offset=0;offset<7;offset++){
   const date=shiftDate(start,offset);
   for(const prayer of prayers){
    const part=portion(date,prayer,true,start);
    const missing=[];
    for(let q=part.start;q<=part.end;q++)if(!completed.has(q))missing.push(q);
-   const until=nowBlocks.find(b=>b.prayer===prayer)?.quranUntil??
+   const until=cutoffs.get(prayer)??
     (Number.isFinite(times?.[prayer])?times[prayer]+Number(prayer==='maghrib'?data.maghrib??15:data.iqama??20):null);
    const expired=date<today||date===today&&until!=null&&minute>=until;
    const slot={day:date,prayer,part,missing,expired,extra:[],done:missing.length===0};
@@ -110,13 +110,15 @@ export function readingPlan(data,day,today,minute,blocks=[]){
   const cut=j=>Math.ceil(j*debt.length/available.length);
   available[i].extra=debt.slice(cut(i),cut(i+1));
  }
- return {start,end,completed,slots,debt,unassigned:available.length?[]:debt};
+ const target=240,done=completed.size;
+ return {start,end,completed,slots,debt,unassigned:available.length?[]:debt,target,done,remaining:target-done};
 }
 export function currentReading(data,day,today,plan){
- const zone=data.city?.timeZone||'Asia/Riyadh';
+ const dayPlan=plan?.days?.find(d=>d.date===today);
+ const zone=dayPlan?.timeZone||data.city?.timeZone||'Asia/Riyadh';
  const at=plan?.focusClock?.at??Date.now();
  const minute=new Intl.DateTimeFormat('en-GB',{timeZone:zone,hourCycle:'h23',hour:'2-digit',minute:'2-digit'}).format(at).split(':').reduce((a,n)=>a*60+Number(n),0);
- return readingPlan(data,day,today,minute,plan?.days?.find(d=>d.date===today)?.blocks);
+ return readingPlan(data,day,today,minute,dayPlan?.blocks);
 }
 // Legacy callers ask for the first available recovery range as of this prayer.
 export function catchUp(data,day,prayer){

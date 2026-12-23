@@ -170,7 +170,7 @@ function Select({ value = '', options, change, label }) {
     </select>
   );
 }
-function Sheet({ title, close, children, action }) {
+function Sheet({ title, close, children, action, presentation }) {
   const ref = useRef();
   useEffect(() => {
     const d = ref.current;
@@ -186,6 +186,7 @@ function Sheet({ title, close, children, action }) {
     <dialog
       ref={ref}
       data-panel={title}
+      data-presentation={presentation}
       aria-label={title}
       onCancel={e=>{if(e.target===e.currentTarget&&!e.defaultPrevented)close()}}
       onClick={(e) => {

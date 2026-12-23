@@ -4,12 +4,13 @@ import {num,dateLabel,shiftDate} from './model.mjs';
 import {quarterRange,readingId,segmentsOf,partEdges,names,prayers,readingWeek} from './reading.mjs';
 
 export function WeeklyReading({week}){
- const done=week.completed.size;
+ const {done,target,remaining}=week;
+ const percent=done===target?100:done?Math.max(1,Math.floor(done*100/target)):0;
  return <section className="weekly82" aria-label="عداد القرآن الأسبوعي">
-  <div className="ring82" style={{'--read':done*1.5+'deg'}}><strong>{num(done===240?100:done?Math.max(1,Math.floor(done*100/240)):0)}٪</strong></div>
+  <div className="ring82" style={{'--read':done*360/target+'deg'}}><strong>{num(percent)}٪</strong></div>
   <div><b>ختمة الأسبوع</b>
    <small>{dateLabel(week.start,true)} – {dateLabel(week.end,true)}</small>
-   <div role="status">قرأت <b>{num(done)}</b> من ٢٤٠ ربعًا · بقي <b>{num(240-done)}</b></div>
+   <div role="status">قرأت <b>{num(done)}</b> من {num(target)} ربعًا · بقي <b>{num(remaining)}</b></div>
   </div>
  </section>
 }

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readingPlan,quarterRange,readingId,readingWeek,portion,dailyReading,segmentsOf} from './reading.mjs';
+import {prayerTimesForDay} from '../src/schedule.mjs';
+import {readingPlan,quarterRange,readingId,readingWeek,portion,dailyReading,segmentsOf,currentReading} from './reading.mjs';
 const day='2026-12-19',next='2026-12-20';
 const data={readAnchor:day,portions:{}};
 const blocks=[320,720,910,1050,1140].map((quranUntil,i)=>({prayer:['fajr','dhuhr','asr','maghrib','isha'][i],quranUntil}));
@@ -48,4 +49,34 @@ test('last available prayer receives the exact remaining quarters with no duplic
  assert.equal(x.slots[34].extra.length,233);
  assert.equal(new Set(x.slots.flatMap(s=>s.extra)).size,233);
  assert.equal(x.completed.size,0);
+});
+
+test('weekly totals credit recorded reading once after late completion and reload',()=>{
+ const initial=plan(data),source=initial.slots[0],other=initial.slots.find(slot=>slot.extra.length);
+ const credited=mark(data,quarterRange(other.extra[0]),other.prayer,other.day);
+ const late=mark(credited,source.part);
+ const repeated=mark(late,source.part);
+ const reopened=plan(JSON.parse(JSON.stringify(repeated)));
+ assert.deepEqual([initial.done,initial.remaining,initial.target],[0,240,240]);
+ assert.equal(plan(credited).done,1);
+ assert.deepEqual([reopened.done,reopened.remaining,reopened.target],[6,234,240]);
+ assert.ok(reopened.slots.every(slot=>slot.extra.length===0));
+ assert.equal(Object.keys(repeated.portions).length,2);
+});
+
+test('reading cutoff uses the same local clock as the planned day',()=>{
+ const town={...data,city:{timeZone:'Asia/Riyadh'}};
+ const focusClock={at:Date.parse(day+'T05:00:00Z')};
+ const days=[{date:day,timeZone:'Europe/London',blocks}];
+ assert.equal(currentReading(town,day,day,{focusClock,days}).slots[0].expired,false);
+ assert.equal(currentReading(town,day,day,{focusClock,days:[{...days[0],timeZone:'Asia/Riyadh'}]}).slots[0].expired,true);
+});
+
+test('partial planner blocks retain real cutoff fallback for other prayers',()=>{
+ const city={latitude:24.7136,longitude:46.6753,timeZone:'Asia/Riyadh',method:'UmmAlQura'};
+ const town={...data,city,iqama:20};
+ const dhuhr=prayerTimesForDay(day,city).dhuhr+town.iqama;
+ const partial=[{prayer:'fajr',quranUntil:320}];
+ assert.equal(readingPlan(town,day,day,dhuhr-1,partial).slots[1].expired,false);
+ assert.equal(readingPlan(town,day,day,dhuhr,partial).slots[1].expired,true);
 });

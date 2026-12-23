@@ -26,6 +26,7 @@ try{
  assert.match(await info(),/٠ من ٢٤٠/);
  assert.match(await prayer('dhuhr').innerText(),/تعويض/);
  await tap('صلاة الظهر');await shot('dhuhr');
+ assert.equal(await page.locator('dialog[open][data-presentation=wird]').count(),2);
  assert.equal(await page.locator('.extra82').count(),1);
  await page.locator('.liveWird .prayersDemo button').first().tap();
  await tap('أتممت الورد');
@@ -35,11 +36,14 @@ try{
  assert.match(await info(),/٦ من ٢٤٠/);
  assert.doesNotMatch(await prayer('dhuhr').innerText(),/تعويض/);
  await tap('القرآن');await shot('quran');
+ assert.equal(await page.locator('dialog[open][data-presentation=wird]').count(),2);
+ assert.equal(await page.locator('dialog[open]').last().evaluate(el=>getComputedStyle(el).animationName),'rise82');
  assert.equal(await page.locator('.immersive').count(),0);
  await tap('ملء الشاشة');await page.locator('.immersive').waitFor();await page.waitForTimeout(500);console.log('in full',await page.locator('dialog[open]').evaluateAll(ds=>ds.map(d=>[d.ariaLabel,!!d.querySelector('.immersive'),!!document.fullscreenElement])));await page.screenshot({path:'.preview/checkfull.png'});await back();
  assert.equal(await page.locator('.immersive').count(),0);
  assert.equal(await page.locator('dialog[open]').count(),2);
  await back();
+ assert.equal(await page.evaluate(()=>document.activeElement?.textContent?.trim()),'القرآن');
  await shot('returned');await tap('حصن المسلم');await shot('hisn');await back();
  await tap('أخطائي');await shot('marks');await back();
  await tap('أذكار الصباح');await shot('morning');await back();

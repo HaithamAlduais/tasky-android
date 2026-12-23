@@ -48,7 +48,7 @@ export default function WirdLibrary({data,patch,today,day,plan,Sheet,Period,show
   <div className="sun71">{[Sunrise,Moon].map((I,i)=><button key={i} onClick={()=>reader(i?'أذكار المساء':'أذكار الصباح','hisn',{hisnOnly:true,chapter:27,prayer:i?'asr':'fajr'})}><I/>{i?'أذكار المساء':'أذكار الصباح'}</button>)}</div>
   <div className="rows71">{[['الأدعية الجامعة',BookMarked,12],['دليل السنن والأذكار',NotebookPen,16],['محاسبة الأسبوع',ChartNoAxesColumn]].map(([title,I,page])=>
    <button key={title} onClick={()=>page?push({title,page}):event({title,kind:'review'})}><I/><span>{title}</span><ChevronLeft/></button>)}</div>
-  {panel&&<Sheet title={panel.title} close={back}>
+  {panel&&<Sheet presentation="wird" title={panel.title} close={back}>
    <div className="w-child82">
     {panel.event?<Period data={data} patch={patch} today={today} day={date} plan={dayPlan} event={panel.event} close={back} show={show}/>:
      panel.page?<Reference data={data} patch={patch} day={date} initial={panel.page} close={back}/>:
