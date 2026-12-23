@@ -6,6 +6,7 @@ import {snapshot,previewPlan} from './exchange.mjs';
 import {weeklyMinutes,lighten} from './time-budget.mjs';
 import {areasOf} from './freedom.mjs';
 import {shared} from './cloud-contract.mjs';
+import {localDay} from './model.mjs';
 
 const canonical=x=>JSON.stringify(x,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)
  ?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
@@ -112,7 +113,7 @@ function prepare(doc,request,now,model,validate){
  return {next,archive,review:{...review,reviewId}};
 }
 
-export function planningService({read,write,validate,model,authorize,confirm,clock=()=>new Date()}){
+export function planningService({read,write,validate,model,authorize,confirm,reviewClock,clock=()=>new Date()}){
  async function current(mode){
   const stored=await read();
   check(stored?.etag&&await authorize(stored.doc,mode)===true,'not authorized');
@@ -133,8 +134,10 @@ export function planningService({read,write,validate,model,authorize,confirm,clo
    return {state:'already_saved',version:receipt.version,currentVersion:doc.version,unchanged:digest(doc.data)===receipt.dataHash};
   }
   check(!doc.data.planImports?.includes(batchId),'already imported');
-  const now=clock();
-  const latest=context(model(doc.data),now).summary.revision;
+  const realNow=clock(), reviewedAt=reviewClock?.();
+  const data=model(doc.data);
+  const now=reviewedAt&&localDay({location:data.city},reviewedAt)===localDay({location:data.city},realNow)?reviewedAt:realNow;
+  const latest=context(data,now).summary.revision;
   const stale=request.revision!==latest;
   if(stale)request.revision=latest;
   let draft;
@@ -150,7 +153,9 @@ export function planningService({read,write,validate,model,authorize,confirm,clo
    canonical(decision.removals||[])===canonical(review.removals),'user confirmation required');
   const fresh=await current('apply');
   const retry=()=>call('tasky_plan_preview',{batch:request});
-  if(fresh.etag!==etag||Math.floor(clock().getTime()/60000)!==Math.floor(now.getTime()/60000))return retry();
+  const afterCheck=clock();
+  if(fresh.etag!==etag||localDay({location:data.city},afterCheck)!==localDay({location:data.city},now)||
+    (!reviewClock&&Math.floor(afterCheck.getTime()/60000)!==Math.floor(now.getTime()/60000)))return retry();
   const version=doc.version+1,dataHash=digest(next);
   const updated={...doc,version,data:next,planningArchive:[...(doc.planningArchive||[]),...archive],
    planReceipts:[...(doc.planReceipts||[]),{batchId,version,requestHash,dataHash}]};

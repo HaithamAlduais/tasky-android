@@ -100,3 +100,34 @@ test('a change on another phone between approval and execution replaces the revi
  assert.equal(result.state,'review_required');assert.notEqual(result.review.reviewId,p.reviewId);
  assert.equal(f.store.doc.data.dailyLimit,240);assert.equal(f.store.doc.data.tasks.length,0);
 });
+
+test('a review stays valid as the same-day schedule clock advances',async()=>{
+ const f=await fixture();
+ f.store.now=Date.parse('2026-12-23T18:22:00Z');
+ f.store.doc.agent.until=f.store.now+3600000;
+ f.store.doc.data.tasks=[{id:'late',title:'Existing late booking',area:'عمل',minutes:90,importance:4,doneMinutes:0,due:'2026-12-23'}];
+ const fields={changes:[{type:'task',op:'archive',id:'late'}]};
+ const p=await f.request(fields);
+ f.store.now+=120000;
+ const live=await f.preview(fields);
+ assert.notEqual(live.reviewId,p.reviewId,'the live forecast must move during this test');
+ const waiting=await f.device({op:'reviewGet'});
+ assert.equal(waiting.state,'waiting');
+ assert.equal(waiting.review.reviewId,p.reviewId);
+ await f.device(await f.approval());
+ f.store.now+=60000;
+ assert.equal((await f.tool('plan_request',p)).state,'approved');
+ assert.equal((await f.tool('plan_apply',p)).state,'saved');
+ assert.equal(f.store.doc.data.tasks.length,0);
+ assert.equal(f.store.doc.planningArchive.length,1);
+});
+test('a review is invalid after the local day rolls over',async()=>{
+ const f=await fixture();
+ f.store.now=Date.parse('2026-12-23T20:59:00Z');
+ f.store.doc.agent.until=f.store.now+3600000;
+ const p=await f.request();
+ f.store.now+=120000;
+ assert.equal((await f.device({op:'reviewGet'})).state,'stale');
+ assert.equal((await f.tool('plan_apply',p)).state,'review_required');
+ assert.equal(f.store.doc.version,1);
+});

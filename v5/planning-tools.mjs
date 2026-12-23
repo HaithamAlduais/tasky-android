@@ -10,9 +10,9 @@ export const planningTools=[
 
 // Not mounted. Receive the identity only from the existing server token parser.
 // consent must check a separate, owner-approved grant bound to this connection.
-export function planningHandler({id,hash,load,write,validate,model,consent,confirm,clock=()=>new Date()}){
+export function planningHandler({id,hash,load,write,validate,model,consent,confirm,reviewClock,clock=()=>new Date()}){
  if(id!=='main'||!hash)throw Error('not authorized');
- const call=planningService({read:()=>load(id),write:(doc,etag)=>write(id,doc,etag),validate,model,confirm,clock,
+ const call=planningService({read:()=>load(id),write:(doc,etag)=>write(id,doc,etag),validate,model,confirm,reviewClock,clock,
   authorize:(doc,mode)=>doc.agent?.hash===hash&&doc.agent.until>clock().getTime()&&consent?.(doc,mode)===true});
  return async({name,arguments:args={}})=>{
   const tool=planningTools.find(t=>t.name===name);

@@ -50,7 +50,7 @@ export function gateway({mode='off',id,hash,load,write,model,validate,clock=()=>
  };
  // Each call pins a single storage generation. Only the normal service may
  // commit, using its own fresh permission check, If-Match and read-back.
- async function run(state,name,args,owner=false){
+ async function run(state,name,args,owner=false,reviewedAt){
   const {doc,etag}=state;
   const agentHash=owner?doc.agent?.hash:hash;
   const checkScope=other=>owner?other===doc:allowed(other,name,args.batch);
@@ -58,6 +58,7 @@ export function gateway({mode='off',id,hash,load,write,model,validate,clock=()=>
   const pending=doc.agent?.review;
   let initial=true;
   const handle=planningHandler({id,hash:agentHash,model,validate,clock,
+    reviewClock:typeof reviewedAt==='number'?()=>new Date(reviewedAt):undefined,
    load:async()=>{if(initial){initial=false;return state}return readDoc()},
    consent:checkScope,
    confirm:review=>{
@@ -76,17 +77,21 @@ export function gateway({mode='off',id,hash,load,write,model,validate,clock=()=>
  async function tool({name,arguments:args={}}){
   const state=await readDoc(),{doc,etag}=state;
   check(catalog.some(t=>t.name===name)&&allowed(doc,name,args.batch));
-  if(name!=='tasky_plan_request')return run(state,name,args);
-  check(Object.keys(args).length===2&&typeof args.reviewId==='string'&&args.batch,'invalid_request',400);
-  const result=await run(state,name,{batch:args.batch});
-  if(!result.review||result.review.reviewId!==args.reviewId)return result;
   const active=doc.agent.review;
+  const pinned=active?.expires>time()&&active.reviewId===args.reviewId?active.reviewedAt:undefined;
+  if(name!=='tasky_plan_request')return run(state,name,args,false,name==='tasky_plan_apply'?pinned:undefined);
+  check(Object.keys(args).length===2&&typeof args.reviewId==='string'&&args.batch,'invalid_request',400);
+  // Bind the review to one server-chosen scheduling time for its short lifetime.
+  // Live authorization, data revision and the device decision are still checked.
+  const reviewedAt=pinned??time();
+  const result=await run(state,name,{batch:args.batch},false,reviewedAt);
+  if(!result.review||result.review.reviewId!==args.reviewId)return result;
   if(active?.expires>time()){
    check(active.reviewId===args.reviewId,'another_review_pending',409);
    return {state:active.decision?'approved':'awaiting_device',expires:active.expires};
   }
   const sequence=(doc.reviewSequence||0)+1;
-  const review={sequence,batch:result.batch,reviewId:args.reviewId,expires:Math.min(time()+600000,doc.agent.until)};
+  const review={sequence,batch:result.batch,reviewId:args.reviewId,reviewedAt,expires:Math.min(reviewedAt+600000,doc.agent.until)};
   await write(id,{...doc,reviewSequence:sequence,agent:{...doc.agent,review}},etag);
   return {state:'awaiting_device',expires:review.expires};
  }
@@ -105,7 +110,7 @@ export function gateway({mode='off',id,hash,load,write,model,validate,clock=()=>
    await write(id,{...doc,agent},etag);return {state:'rejected'};
   }
   check(['reviewGet','reviewApprove'].includes(body.op),'invalid_request',400);
-  const result=await run(state,'tasky_plan_request',{batch:item.batch},true);
+  const result=await run(state,'tasky_plan_request',{batch:item.batch},true,item.reviewedAt);
   const r=result.review;
   if(!r||r.reviewId!==item.reviewId)return {state:'stale',reviewId:item.reviewId,sequence:item.sequence};
   const items=[...r.destructive.map(x=>[x.op,x.type,x.id,x.day,x.policy].filter(Boolean).join(' · ')),...r.removals];
