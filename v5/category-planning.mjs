@@ -32,5 +32,28 @@ export function savedCategory(data,key,raw,today,categories){
   if(clash)throw Error('تتداخل الفترة مع فئة ثابتة أخرى في أحد الأيام.');
   windows=[...windows,window];
  }
- return {categoryRules:rules,weekTargets,dailyCaps,monthCaps,windows,customAreas:categories.includes(id)?(data.customAreas||[]):[...new Set([...(data.customAreas||[]),id])]};
+ return {categoryRules:rules,weekTargets,dailyCaps,monthCaps,windows,hiddenCategories:(data.hiddenCategories||[]).filter(a=>a!==id),customAreas:categories.includes(id)?(data.customAreas||[]):[...new Set([...(data.customAreas||[]),id])]};
+}
+
+const routeId=a=>['عائلتي','أسرتي'].includes(a)?'علاقات':a;
+export function categoryReferences(data,id){
+ return {
+  tasks:(data.tasks||[]).filter(t=>t.area===id).length,
+  goals:(data.goals||[]).filter(g=>routeId(g.route)===id).length,
+  windows:(data.windows||[]).filter(w=>w.categoryRule!==id&&w.areas?.includes(id)).length,
+  history:Object.values(data.focusDays||{}).filter(d=>Object.hasOwn(d||{},id)).length,
+  settings:Number(Object.hasOwn(data.areaBlocks||{},id)),
+  archives:data.archivedCategoryReferences?.[id]||0,
+  active:Number(!!data.activeSession?.timers?.some(t=>t.focusArea===id))
+ };
+}
+export function deletedCategory(data,id){
+ if(id==='أخرى')throw Error('«أخرى» مساحة مرنة غير قابلة للحذف.');
+ if(Object.values(categoryReferences(data,id)).some(Boolean))throw Error('انقل المهام والمواعيد المرتبطة أو أرشف الفئة لحماية سجلها.');
+ const without=values=>Object.fromEntries(Object.entries(values||{}).filter(([key])=>key!==id));
+ const weekTargets=without(data.weekTargets);
+ if(['عمل','علم','علاقات'].includes(id))weekTargets[id]=0;
+ return {categoryRules:without(data.categoryRules), dailyCaps:without(data.dailyCaps), monthCaps:without(data.monthCaps),weekTargets,
+  windows:(data.windows||[]).filter(w=>w.categoryRule!==id),customAreas:(data.customAreas||[]).filter(a=>a!==id),
+  hiddenCategories:[...new Set([...(data.hiddenCategories||[]),id])]};
 }

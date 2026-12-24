@@ -5,6 +5,7 @@ param(
     [switch]$TestOnly,
     [switch]$Unsigned,
     [switch]$ExistingOnly,
+    [switch]$NoBundledAdhan,
     [string]$BuildHome,
     [string]$Dist,
     [string]$AdhanFile,
@@ -52,6 +53,7 @@ $restricted = Get-ChildItem -LiteralPath $Dist -File -Recurse | Where-Object Nam
 if ($restricted) { throw 'The public distribution contains a file name reserved for private records.' }
 Copy-Item -LiteralPath $Dist -Destination (Join-Path $assets 'web') -Recurse
 $adhanAsset = 'assets/alarm-sounds/madinah-adhan.ogg'
+if (!$NoBundledAdhan) {
 if (!$AdhanFile) {
     $AdhanFile = Join-Path $project 'android/audio/tasky-madinah-qasas.ogg'
     if (!(Test-Path -LiteralPath $AdhanFile)) { $AdhanFile = Join-Path $private 'tasky-madinah-qasas.ogg' }
@@ -61,6 +63,7 @@ $AdhanFile = (Resolve-Path -LiteralPath $AdhanFile).Path
 $adhanStage = Join-Path $stage $adhanAsset
 New-Item -Path (Split-Path -Parent $adhanStage) -ItemType Directory -Force | Out-Null
 Copy-Item -LiteralPath $AdhanFile -Destination $adhanStage
+} elseif ($AdhanFile) { throw 'Do not supply a recording for the public review build.' }
 
 function Invoke-BuildProgram([string]$Program, [string[]]$Arguments) {
     & $Program @Arguments
@@ -174,7 +177,7 @@ Invoke-BuildProgram (Join-Path $bin 'jar.exe') (@('--update', '--file', $raw, '-
 $resourceFiles = @(Get-ChildItem -LiteralPath $javaResources -File -Recurse)
 if ($resourceFiles) { Invoke-BuildProgram (Join-Path $bin 'jar.exe') @('--update', '--file', $raw, '-C', $javaResources, '.') }
 # Android streams the adhan from a file descriptor, so store it without ZIP compression.
-Invoke-BuildProgram (Join-Path $bin 'jar.exe') @('--update', '--file', $raw, '--no-compress', '-C', $stage, $adhanAsset)
+if (!$NoBundledAdhan) { Invoke-BuildProgram (Join-Path $bin 'jar.exe') @('--update', '--file', $raw, '--no-compress', '-C', $stage, $adhanAsset) }
 Invoke-BuildProgram (Join-Path $buildTools.FullName 'zipalign.exe') @('-f', '4', $raw, $aligned)
 
 $keystore = Join-Path $private 'baytna-public-android-signing.p12'
@@ -254,14 +257,19 @@ try {
         if ($embedded -ne (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash) { throw "Android asset mismatch: $relative" }
     }
     $sounds = @($archive.Entries | Where-Object { $_.FullName.StartsWith('assets/alarm-sounds/') -and $_.Name })
+    if ($NoBundledAdhan) {
+        if ($sounds.Count -ne 0 -or $archive.GetEntry('assets/web/licenses/madinah-adhan.txt')) { throw 'Found personal recording or notice in the public review build.' }
+    } else {
     $member = $archive.GetEntry($adhanAsset)
     if ($sounds.Count -ne 1 -or !$member -or $member.Length -ne $member.CompressedLength) { throw 'The Madinah adhan must be the only alarm recording and be stored without ZIP compression.' }
     $stream = $member.Open()
     try { $embedded = (Get-FileHash -InputStream $stream -Algorithm SHA256).Hash } finally { $stream.Dispose() }
     if ($embedded -ne (Get-FileHash -LiteralPath $AdhanFile -Algorithm SHA256).Hash) { throw 'Packaged Madinah adhan differs from the source recording.' }
+    }
 } finally { $archive.Dispose() }
 Write-Output "PASS bytes and paths of all $($files.Count) web assets."
-Write-Output 'PASS single Madinah adhan recording, source bytes and streaming storage.'
+if ($NoBundledAdhan) { Write-Output 'PASS no bundled prayer recording or personal-use notice.' }
+else { Write-Output 'PASS single Madinah adhan recording, source bytes and streaming storage.' }
 if ($ExistingOnly) {
     Move-Item -LiteralPath $signed -Destination $artifact
 } else {

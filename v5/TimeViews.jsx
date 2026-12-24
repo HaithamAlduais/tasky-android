@@ -1,5 +1,6 @@
 import {ChevronLeft,Leaf,Briefcase,GraduationCap,Users} from 'lucide-react';
 import {timeBudget,workPace,trainingMinutes,span,restBalance,flexibleRelationships} from './time-budget.mjs';
+import {publicCatalog} from './public-profile.mjs';
 import {categoryName,categoryVisible} from './category-planning.mjs';
 import {loadAreas,num,mins,shiftDate} from './model.mjs';
 export const areaVisuals={
@@ -13,7 +14,8 @@ const percent=r=>r.target?Math.min(100,100*r.done/r.target):0;
 const freeLabel=n=>n===2?'يومان':n===1?'يوم واحد':n?num(n)+' أيام':'لا أيام';
 export function TimeView({data,today,plan,show,now,style=data.budgetView||'circle'}){
  const week=timeBudget(data,plan,today);
- const rows=[...new Set([...loadAreas,...Object.keys(data.categoryRules||{})])].filter(area=>(!flexibleRelationships(data)||area!=='علاقات')&&categoryVisible(data,area)).map(area=>({area,Icon:Leaf,color:'#5e7188',...areaVisuals[area],title:categoryName(data,area)===area?(areaVisuals[area]?.title||area):categoryName(data,area),target:0,done:0,booked:0,...week.rows.find(r=>r.area===area)}));
+ const allowedCategories=publicCatalog(data,loadAreas);
+ const rows=[...new Set([...loadAreas,...Object.keys(data.categoryRules||{})])].filter(area=>allowedCategories.includes(area)).filter(area=>(!flexibleRelationships(data)||area!=='علاقات')&&categoryVisible(data,area)).map(area=>({area,Icon:Leaf,color:'#5e7188',...areaVisuals[area],title:categoryName(data,area)===area?(areaVisuals[area]?.title||area):categoryName(data,area),target:0,done:0,booked:0,...week.rows.find(r=>r.area===area)}));
  const p=workPace(data,plan,today,week);
  const lastSuggested=p.suggested.findLastIndex(v=>v>0);
  const finish=!p.target?(week.released?'العمل مخفّض بالكامل':'لم تحدّد هدف عمل'):p.fast.left?'الوقت المتاح لا يكفي لهدف العمل':p.remaining===0?'اكتمل هدف العمل':p.canProtect?'أنهِ عمل الأسبوع بحلول الأربعاء':'أقرب إنهاء · '+days[p.fast.finish];
@@ -36,9 +38,10 @@ export function TimeView({data,today,plan,show,now,style=data.budgetView||'circl
    <span><i style={{background:r.color}}/>{r.title}<bdi dir="ltr">{number(r.type?r.done:r.done/60)} / {number(r.type?r.target:r.target/60)}</bdi></span>
    {r.type&&<span className="bar76"><i style={{width:percent(r)+'%',background:r.color}}/></span>}</button>;
  const habits=<div className="habitButtons75">{health.map(line)}</div>;
+ if(data.cleanCategories&&!rows.length)return <details className="timecard75"><summary>الوقت والعادات</summary><div className="stack"><button className="line" onClick={settings}>ميزانية الوقت <ChevronLeft size={14}/></button><button className="line" onClick={()=>show('rest',{day:today})}>رصيد الراحة <ChevronLeft size={14}/></button>{habits}</div></details>;
  if(style==='circle')return <div className="whole75 metrics60 combined76">
   <div className="circle75">
-   <div className="summary76"><small>الأسبوع · س</small>{rows.map(line)}</div>
+   {rows.length>0&&<div className="summary76"><small>الأسبوع · س</small>{rows.map(line)}</div>}
    <button className="wheel75" onClick={()=>show('rest',{day:today})} aria-label="رصيد الراحة">
     <svg viewBox="0 0 140 140" aria-hidden="true">{rows.slice(0,5).map((r,i)=>{
      const radius=64-i*10;

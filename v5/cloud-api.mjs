@@ -6,7 +6,7 @@ const planningMode=process.env.TASKY_PLANNING_MODE||'off';
 const planning=(id,hash)=>gateway({mode:planningMode,id,hash,load,write,model,validate});
 import {get,put,head} from '@vercel/blob';
 import {createHash,randomBytes} from 'node:crypto';
-import {shared,cloudOrigin as base} from './cloud-contract.mjs';
+import {mergeCategoryPreferences,shared,cloudOrigin as base} from './cloud-contract.mjs';
 import {previewPlan} from './exchange.mjs';
 import {assistantState,commandsFormat,expandCommands} from './assistant-sync.mjs';
 import skill from '../TASKY_SKILL.md';
@@ -53,15 +53,26 @@ async function write(id,doc,etag,create=false){
   throw e;
  }
 }
+function archivedCategoryReferences(doc){
+ const counts=Object.create(null);
+ for(const {type,record} of doc.planningArchive||[]){
+  const raw=type==='goal'?(record?.route||record?.area):type==='task'?record?.area:null;
+  const id=['عائلتي','أسرتي'].includes(raw)?'علاقات':raw;
+  if(id)counts[id]=(counts[id]||0)+1;
+ }
+ return counts;
+}
 function validate(data){
  requireThat(data&&['tasks','goals','entries','contacts'].every(k=>Array.isArray(data[k]))&&data.city?.timeZone&&data.records);
  requireThat(data.tasks.length<=3000&&data.goals.length<=1000&&new Set(data.tasks.map(t=>t.id)).size===data.tasks.length);
  for(const t of data.tasks)requireThat(t?.id&&typeof t.title==='string'&&Number.isFinite(t.minutes));
+ requireThat(data.cleanCategories===undefined||typeof data.cleanCategories==='boolean');
+ requireThat(data.hiddenCategories===undefined||Array.isArray(data.hiddenCategories)&&data.hiddenCategories.length<=300&&data.hiddenCategories.every(a=>typeof a==='string'&&a.length>0&&a.length<=32&&a!=='أخرى'));
  return shared(data);
 }
 const model=d=>({...d,calendarOnly:true,demo:false,onboarded:true,freedom:true,balanced:true,weeklyQuran:true});
 const authHeader=req=>req.headers.authorization?.match(/^Bearer ([^ ]+)$/i)?.[1];
-const view=(doc,version)=>({version:doc.version,...(version===doc.version?{}:{data:doc.data}),pending:doc.pending,devices:doc.devices.length,dot:!!doc.agent,codex:!!doc.desktopAgent,
+const view=(doc,version)=>({version:doc.version,...(version===doc.version?{}:{data:doc.data}),pending:doc.pending,categoryCatalog:true,archivedCategories:archivedCategoryReferences(doc),devices:doc.devices.length,dot:!!doc.agent,codex:!!doc.desktopAgent,
  reviewAvailable:planningMode==='commit'&&doc.agent?.review?.expires>Date.now()});
 async function sync(req,body){
  const {op}=body;
@@ -102,7 +113,11 @@ async function sync(req,body){
   requireThat(doc.pending?.id===body.id,409,'conflict');doc.pending=null;
  }else if(op==='push'){
   requireThat(body.version===doc.version,409,'conflict');
-  doc.data=validate(!Object.hasOwn(body.data||{},'categoryRules')&&doc.data.categoryRules?{...body.data,categoryRules:doc.data.categoryRules}:body.data);doc.version++;
+  requireThat(body.data&&typeof body.data==='object');
+  const next=validate(mergeCategoryPreferences(doc.data,body.data));
+  const archives=archivedCategoryReferences(doc);
+  requireThat(!(next.hiddenCategories||[]).some(a=>!doc.data.hiddenCategories?.includes(a)&&archives[a]),409,'category_referenced');
+  doc.data=next;doc.version++;
   if(doc.pending&&doc.data.planImports?.includes(doc.pending.batchId))doc.pending=null;
  }else requireThat(false);
  await write(id,doc,etag);

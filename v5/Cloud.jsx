@@ -33,7 +33,7 @@ export function useCloud(data,persist,sheet,show){
   lock.current=true;setBusy(true);
   const {data:d,device:dev}=ref.current;
   const token=dev?.token;
-  const accept=r=>{info({devices:r.devices,dot:r.dot,reviewAvailable:!!r.reviewAvailable});proposal(r.pending||null);mark(new Date());say('')};
+  const accept=r=>{info({devices:r.devices,dot:r.dot,reviewAvailable:!!r.reviewAvailable,categoryCatalog:!!r.categoryCatalog,archivedCategories:r.archivedCategories||{}});proposal(r.pending||null);mark(new Date());say('')};
   try{
    if(op==='disconnect'){
     localStorage.removeItem(key);setDevice(null);issue(null);conflict(null);proposal(null);say('انفصل هذا الجهاز. تبقى النسخة المحلية.');return;
@@ -66,7 +66,7 @@ export function useCloud(data,persist,sheet,show){
      localStorage.setItem(backupKey,JSON.stringify(shared(live.data)));
      live.persist(restoreShared(live.data,r.data));
     }
-    bind(token,r.version,incoming);conflict(null);accept(r);
+    bind(token,r.version,stamp(restoreShared(live.data,r.data)));conflict(null);accept(r);
     return current===incoming?'أنت على أحدث نسخة':'تم تحديث الأجندة من الويب';
    }
    if(op==='revoke'||op==='pair'||op==='dot'||op==='reject'){

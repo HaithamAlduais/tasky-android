@@ -22,7 +22,7 @@ function itemRows(data,kind){
   const protectedArea=areas.includes(a);
   return {item:byName(a,a),locked:protectedArea,summary:[protectedArea?'أساسية':'',num(used.tasks.length)+' مهام',num(used.goals.length)+' أهداف',num(used.blocks.length)+' فترات'].filter(Boolean).join(' · ')};
  });
- if(kind==='block')return (data.windows||[]).map(w=>({item:w,summary:[w.areas.join('، '),pointLabel(w.anchor.start)+' – '+pointLabel(w.anchor.end),w.repeat?'متكررة':w.fixedDay].filter(Boolean).join(' · ')}));
+ if(kind==='block')return (data.windows||[]).filter(w=>!w.categoryRule).map(w=>({item:w,summary:[w.areas.join('، '),pointLabel(w.anchor.start)+' – '+pointLabel(w.anchor.end),w.repeat?'متكررة':w.fixedDay].filter(Boolean).join(' · ')}));
  return data.goals.flatMap(g=>(kind==='goal'?[g]:g.milestones||[]).map(item=>{
   const stage=kind==='stage';
   const count=data.tasks.filter(t=>linkedTo(t,g.id,stage?item.id:undefined)).length;

@@ -1,4 +1,5 @@
 import {alerts} from './manager.mjs';
+import {cleanProfile} from './public-profile.mjs';
 import {seed,makePlan,localDay} from './model.mjs';
 import {freshState} from '../src/state.mjs';
 import {planReminders} from '../src/reminders.mjs';
@@ -11,10 +12,10 @@ let current;
 const areas={relationships:'علاقات',work:'عمل',learning:'علم',religion:'دين',health:'صحة',personal:'شخصي'};
 export function fromProfile(old){
   const base=seed();
-  if(!old || (!old.onboarded&&!old.tasky5&&!old.tasks?.length&&!old.goals?.length&&!old.finance?.transactions?.length))return base;
+  if(!old || (!old.onboarded&&!old.tasky5&&!old.tasks?.length&&!old.goals?.length&&!old.relationships?.length&&!old.finance?.transactions?.length))return cleanProfile(base,localDay({location:base.city}));
   const v=old.tasky5||{};
   const goals=(old.goals||[]).map(g=>({...g,milestones:g.milestones||[]}));
-  const tasks=old.tasks.filter(t=>!t.habit&&t.quota!=='reading').map(t=>({
+  const tasks=(old.tasks||[]).filter(t=>!t.habit&&t.quota!=='reading').map(t=>({
     ...t,doneMinutes:t.doneMinutes??0,importance:t.importance||3,
     area:t.area||(t.relationship?'علاقات':areas[t.lifeArea]||'عمل'),
     ...(t.relationship&&t.repeat?.everyDays?{repeat:undefined,contactAnchor:t.repeat.from}:{}),
@@ -23,16 +24,16 @@ export function fromProfile(old){
   }));
   const contacts=(old.relationships||[]).map(p=>({...p,reserve:p.reserve??tasks.some(t=>t.relationship?.personId===p.id)}));
   const records={...v.records};
-  const reading=old.tasks.find(t=>t.quota==='reading');
+  const reading=(old.tasks||[]).find(t=>t.quota==='reading');
   for(const [day,item] of Object.entries(reading?.occurrenceProgress||{})){
     const count=Math.round((item.doneMinutes||0)*(reading.pages||10)/Math.max(1,reading.minutes));
     if(records[day]?.pages==null)records[day]={...records[day],pages:count};
   }
   const entries=(old.finance?.transactions||[]).filter(t=>t.currency==='SAR'&&(!t.status||t.status==='posted')&&['income','expense'].includes(t.kind))
     .map(t=>({...t,category:typeof t.category==='string'?t.category:'أخرى'}));
-  return {...base,entries,people:[],demo:false,contacts,restDays:old.settings.recoveryDays||[4,5,6],
-    reminders:!!old.reminders,city:old.settings.location||base.city,iqama:old.settings.iqamahOverrides?.fajr??20,
-    maghrib:old.settings.iqamahOverrides?.maghrib??15,...v,records,tasks,goals,onboarded:true};
+  return {...base,entries,people:[],demo:false,contacts,restDays:old.settings?.recoveryDays||[4,5,6],
+    reminders:!!old.reminders,city:old.settings?.location||base.city,iqama:old.settings?.iqamahOverrides?.fajr??20,
+    maghrib:old.settings?.iqamahOverrides?.maghrib??15,...v,records,tasks,goals,onboarded:true};
 }
 export function toProfile(old,data){
  const {tasks,goals,contacts=[],...tasky5}=data;

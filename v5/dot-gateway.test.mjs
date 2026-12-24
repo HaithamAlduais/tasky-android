@@ -143,3 +143,21 @@ test('older device push preserves category rules when omitted, but explicit empt
  await f.device({op:'push',version:3,data:{...f.store.doc.data,categoryRules:{}}});
  assert.deepEqual(f.store.doc.data.categoryRules,{});
 });
+
+test('paired clients preserve public category deletions and protect remote archive references',async()=>{
+ const f=await fixture();
+ const stored={...f.store.doc.data,cleanCategories:true,hiddenCategories:['أدب']};
+ await f.device({op:'push',version:1,data:stored});
+ assert.equal((await f.device({op:'pull',version:1})).data.cleanCategories,true);
+ const {hiddenCategories:_h,cleanCategories:_c,...old}=f.store.doc.data;
+ await f.device({op:'push',version:2,data:old});
+ assert.deepEqual(f.store.doc.data.hiddenCategories,['أدب']);
+ f.store.doc.planningArchive=[{type:'task',record:{area:'عمل',title:'أرشيف'}}];
+ const pulled=await f.device({op:'pull',version:2});
+ assert.deepEqual({...pulled.archivedCategories},{'عمل':1});
+ await assert.rejects(f.device({op:'push',version:3,data:{...stored,hiddenCategories:['أدب','عمل']}}),/category_referenced/);
+ assert.equal(f.store.doc.planningArchive.length,1);
+ assert.equal(f.store.doc.version,3);
+ await f.device({op:'push',version:3,data:{...stored,hiddenCategories:[]}});
+ assert.deepEqual(f.store.doc.data.hiddenCategories,[]);
+});

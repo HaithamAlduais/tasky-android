@@ -1,10 +1,11 @@
 import {useEffect,useState} from 'react';
-import {Cloud,ChevronLeft,AlarmClock,CalendarDays,MapPin,Utensils,Leaf,FileOutput,Play,ShieldAlert,Volume2} from 'lucide-react';
+import {Cloud,ChevronLeft,AlarmClock,CalendarDays,MapPin,Utensils,Leaf,FileOutput,Play,ShieldAlert,Volume2,Tag} from 'lucide-react';
 import {Strip} from './Strip.jsx';
 import {native} from './native.mjs';
 import {num} from './model.mjs';
 
-const modes=[['off','إيقاف'],['notice','إشعار'],['adhan','أذان وتحدٍّ']];
+const hasAdhan=typeof TASKY_NO_BUNDLED_ADHAN==='undefined'||!TASKY_NO_BUNDLED_ADHAN;
+const modes=[['off','إيقاف'],['notice','إشعار'],['adhan',hasAdhan?'أذان وتحدٍّ':'منبّه وتحدٍّ']];
 const mode=d=>d.reminders?(d.adhan?'adhan':'notice'):'off';
 const issues={
  denied:['السماح بالإشعارات','اسمح بإشعارات تاسكي ليظهر التنبيه.'],
@@ -25,13 +26,15 @@ export function Settings({data,patch,show,cloud,access,alarm}){
    <Row icon={MapPin} label="الموقع والصلاة" value={data.city.title} action={()=>show('location')}/>
   </div>
   <div className="group8">
-   <Row icon={CalendarDays} label="الفترات" action={()=>show('find',{tab:'block'})}/>
+   <Row icon={Tag} label="الفئات والجدولة" action={()=>show('categories')}/>
+   <Row icon={CalendarDays} label="فترات التقويم" action={()=>show('find',{tab:'block'})}/>
    <Row icon={Leaf} label="تخفيف العمل" action={()=>show('reductions')}/>
    <Row icon={Utensils} label="التغذية" action={()=>show('health')}/>
   </div>
   <div className="group8">
-   <Row icon={Cloud} label={<>المزامنة مع <bdi>Dot</bdi></>} value={cloud.remote?'تعارض':cloud.device?'مرتبط':'محلي'} warn={cloud.remote} action={()=>show('cloud')}/>
-   <Row icon={FileOutput} label="تصدير الأجندة" action={()=>show('transfer',{mode:'out'})}/>
+   <Row icon={Cloud} label={<>المزامنة مع <bdi>Dot</bdi></>} value={cloud.remote?'تعارض':cloud.device?'مرتبط':'يتطلب رمز ربط'} warn={cloud.remote} action={()=>show('cloud')}/>
+   {!cloud.device&&<small>يعمل المخطط بدون حساب. المزامنة اختيارية وتتطلب رمز ربط.</small>}
+   <Row icon={FileOutput} label="تبادل الخطة" action={()=>show('transfer',{mode:'out'})}/>
   </div>
   <div className="look8"><b>المظهر</b><Strip label="المظهر" value={data.theme} options={[[ 'light','فاتح'],['dark','داكن']]} change={theme=>patch({theme})}/></div>
  </div>;
@@ -56,11 +59,11 @@ export function Alerts({data,patch,access,alarm}){
     if(v!=='off'&&access!=='granted')native.requestNotificationPermission();
   }}/>
   {on==='adhan'?<div className="tone8">
-    <div className="row"><Volume2/><b>أذان المدينة</b><small>{status.volume==null?'':num(status.volume)+'٪'}</small></div>
+    <div className="row"><Volume2/><b>{hasAdhan?'أذان المدينة':'صوت المنبّه الافتراضي'}</b><small>{status.volume==null?'':num(status.volume)+'٪'}</small></div>
     <p>للصلوات الخمس فقط. تصلك بقية المواعيد كإشعارات.</p>
     {ready&&<small>{next?'المنبّه التالي · '+next:'لم يتأكّد الحجز التالي بعد'}</small>}
     {status.volume===0&&<b className="warn8">صوت المنبّه مكتوم. ارفعه من إعدادات الصوت.</b>}
-  </div>:<small>{on==='notice'?'تصل الصلوات والمهام كإشعارات دون تشغيل الأذان.':'تنبيهات تاسكي متوقفة على هذا الجهاز.'}</small>}
+  </div>:<small>{on==='notice'?'تصل الصلوات والمهام كإشعارات فقط.':'تنبيهات تاسكي متوقفة على هذا الجهاز.'}</small>}
   {issue&&issues[issue]&&<div className="group8"><Row icon={ShieldAlert} label={issues[issue][0]} value={issue==='unsupported'?'':'فتح'} action={fix}/><p>{issues[issue][1]}</p></div>}
   {on==='adhan'&&<><p>اضغط «ابدأ» ليهدأ الصوت ٣٠ ثانية. رتّب الحروف لإيقافه، وإلا سيعود الرنين. ينتهي التنبيه تلقائيًا بعد ١٠ دقائق كحد أقصى.</p>
    {ready&&<button className="primary" onClick={test}><Play/>{pending?'إلغاء الاختبار · '+num(Math.ceil((status.test-now)/1000)):'اختبار المنبّه بعد ١٠ ثوانٍ'}</button>}

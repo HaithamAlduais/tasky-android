@@ -13,6 +13,7 @@ import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
+import android.media.RingtoneManager;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
@@ -348,6 +349,8 @@ public final class TaskAlarmService extends Service {
             player.setLooping(true);
             try (AssetFileDescriptor file = getAssets().openFd(ADHAN_ASSET)) {
                 player.setDataSource(file.getFileDescriptor(), file.getStartOffset(), file.getLength());
+            } catch (IOException unavailable) {
+                player.setDataSource(this, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM));
             }
             player.setOnPreparedListener(prepared -> {
                 if (player != prepared || display == null) return;

@@ -15,8 +15,10 @@ export { shiftDate, weekStartFor, clockLabel, cityLocation, localDay, dateLabel,
 export const categories = ['عمل', 'علم', 'دين', 'علاقات', 'صحة', 'أدب', 'شخصي'];
 
 export const uid = () => crypto.randomUUID();
+const seedDefaults=city=>({city,goals:[],tasks:[],demo:false,weeklyQuran:true,onboarded:false,iqama:20,maghrib:15,meals:2,people:[],banks:[],entries:[],records:{},age:'',sex:'',activity:'moderate',weight:'',height:'',objective:'المحافظة',theme:'light',reminders:false});
 export function seed() {
   const city = cityLocation('riyadh');
+  if(typeof TASKY_PUBLIC_PROFILE!=='undefined'&&TASKY_PUBLIC_PROFILE)return seedDefaults(city);
   const today = localDay({ location: city });
   const stage = (id, title) => ({ id, title });
   const goals = [

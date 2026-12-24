@@ -1,5 +1,6 @@
 import {workCeiling,workWeek,percentOn,reducedDay,clipStart,clockMinute} from './work-rules.mjs';
 import {targetFor,monthLimit,normalDaily,protectedMinutes,adjustedCap,dayRoom,flexibleRelationships} from './time-budget.mjs';
+import {publicCatalog} from './public-profile.mjs';
 import {categoryRule,categoryEligible} from './category-planning.mjs';
 import {effortLogs} from './learning.mjs';
 import {shiftDate,weekStartFor,taskTimeLimits} from '../src/schedule.mjs';
@@ -53,7 +54,7 @@ function spans(t,day,next){
  if(!t.anchor.end&&left>0||t.contiguous&&(parts.length!==1||t.anchor.end&&parts[0].end!==end))return [];
  return parts;
 }
-export const areasOf=data=>[...new Set([...areas,...(data.customAreas||[]),...((flexibleRelationships(data)||Object.keys(data.categoryRules||{}).length)?['أخرى']:[])])];
+export const areasOf=data=>publicCatalog(data,[...areas,...((flexibleRelationships(data)||Object.keys(data.categoryRules||{}).length)?['أخرى']:[])]);
 export function freedom(data,tasks){
  const areas=areasOf(data);
  const windows=data.windows||[];

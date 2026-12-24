@@ -27,8 +27,8 @@ export function TimeRules({anchor,write,window}){
   <small>{anchor.end?'تُستثنى الصلاة والقيام من الفترة. تُحسب أجزاء الليل من المغرب إلى فجر الغد.':'تتوقف المهمة القابلة للتقسيم للصلاة وتستأنف بعدها.'}</small>
  </div>
 }
-export function Types({value,change,custom=[]}){
- return <div className="stack"><small>تستقبل الفترة المهام من الفئات المحددة فقط</small><div className="seg strip">{[...areas,...custom].map(a=><button type="button" key={a} aria-pressed={value.includes(a)} onClick={()=>change(value.includes(a)?value.filter(v=>v!==a):[...value,a])}>{a}</button>)}</div></div>
+export function Types({value,change,custom=[],catalog}){
+ return <div className="stack"><small>تستقبل الفترة المهام من الفئات المحددة فقط</small><div className="seg strip">{(catalog||[...areas,...custom]).map(a=><button type="button" key={a} aria-pressed={value.includes(a)} onClick={()=>change(value.includes(a)?value.filter(v=>v!==a):[...value,a])}>{a}</button>)}</div></div>
 }
 function week(data,day){
  const start=weekStartFor(day,6);

@@ -3,9 +3,8 @@ import {useState,useMemo} from 'react';
 import {ChevronLeft,Plus,ChartNoAxesColumn} from 'lucide-react';
 import {Strip} from './Strip.jsx';
 import {num,mins,makePlan,dateLabel} from './model.mjs';
-import {timeBudget,span,weeklyMinutes,workPace,trainingMinutes,normalDaily,dayRoom,restBalance,flexibleRelationships} from './time-budget.mjs';
-import {categoryName,categoryRule} from './category-planning.mjs';
-import {areasOf} from './freedom.mjs';
+import {timeBudget,span,workPace,trainingMinutes,dayRoom,restBalance} from './time-budget.mjs';
+import {categoryName} from './category-planning.mjs';
 
 export function BudgetLine({data,today,plan,show,now}){
  return <TimeView {...{data,today,plan,show,now}}/>
@@ -14,39 +13,22 @@ export function BudgetLine({data,today,plan,show,now}){
 export function Budget({data,today,plan,patch,close,add,show}){
  const [unit,choose]=useState('week');
  const [custom,configure]=useState(false);
- const [caps,change]=useState({...weeklyMinutes,...data.weekTargets});
- const [dayCaps,daysSet]=useState(data.dailyCaps||{});
- const [months,monthsSet]=useState(data.monthCaps||{});
  const [daily,limit]=useState(data.dailyLimit||0),[rest,floor]=useState(data.restFloor||720);
- const [scope,scopeSet]=useState('week');
  const [error,fail]=useState('');
- const simpleAreas=flexibleRelationships({weekTargets:caps});
- const budgetAreas=areasOf({...data,weekTargets:caps}).filter(a=>(!simpleAreas||a!=='علاقات')&&!categoryRule(data,a));
  const full=useMemo(()=>unit==='year'&&plan.through<span(today,unit).end?makePlan({...data,previewDays:366},today,new Date()):plan,[unit,data,today,plan]);
  const budget=timeBudget(data,full,today,unit);
  if(custom)return <form className="stack" onSubmit={e=>{
   e.preventDefault();
-  const weekTargets=Object.fromEntries(Object.entries(caps).filter(([,n])=>n!=null).map(([a,n])=>[a,Number(n)]));
-  if(Object.values(weekTargets).reduce((n,h)=>n+h,0)>2625)return fail('المجموع يتجاوز ٤٣ ساعة و٤٥ دقيقة في الأسبوع.');
-  if((daily&&daily<60)||rest<Math.max(420,(data.sleepGoal||7)*60)||rest+daily>1440)return fail('راجع سقف المهام وساعات الراحة والنوم.');
-  const clean=values=>Object.fromEntries(Object.entries(values).filter(([,n])=>n>0));
-  patch({weekTargets,balanced:true,dailyCaps:clean(dayCaps),monthCaps:clean(months),dailyLimit:daily,restFloor:rest,...(simpleAreas?{customAreas:[...new Set([...(data.customAreas||[]),'أخرى'])]}:{})});configure(false)
+  if((daily&&daily<60)||rest<Math.max(420,(data.sleepGoal||7)*60)||rest+daily>1440)return fail('اترك وقتًا كافيًا للنوم والراحة.');
+  patch({dailyLimit:daily,restFloor:rest});configure(false)
  }}>
- <b>الساعات · الخطة الموصى بها تلقائية</b>
- <Strip label="تخصيص الحدود" value={scope} change={scopeSet} options={[[ 'week','هدف الأسبوع'],['day','سقف اليوم'],['month','سقف الشهر']]}/>
- {budgetAreas.map(a=>{
-  const [values,update]=scope==='day'?[dayCaps,daysSet]:scope==='month'?[months,monthsSet]:[caps,change];
-  return <label key={a} className="row">{a}<input aria-label={'ساعات '+a} style={{width:115}} type="number" min="0" max={scope==='week'?43.75:scope==='day'?14:744} step="0.25" value={values[a]==null?'':values[a]/60} placeholder={scope==='day'&&Number.isFinite(normalDaily({},a))?num(normalDaily({},a)/60):scope==='week'?'0':'تلقائي'} onChange={e=>update({...values,[a]:e.target.value===''?undefined:Number(e.target.value)*60})}/></label>
- })}
+ <b>الحدود العامة</b>
  <div className="pair">
  <label className="field">سقف المهام اليومي<input type="number" min="1" placeholder="حسب المواقيت" max="14" step="0.25" value={daily?daily/60:''} onChange={e=>limit(Number(e.target.value)*60)}/></label>
  <label className="field">رصيد الراحة اليومي<input required type="number" min="7" max="18" step="0.25" value={rest/60} onChange={e=>floor(Number(e.target.value)*60)}/></label>
  </div>
- <small>رصيد راحة واحد ١٢ ساعة، والنوم جزء منه. التخفيف ينقل نصف سعة اليوم للأيام التالية ولا يغيّر مدد المهام. الباقي بعد الصلاة والقيام يتغيّر يوميًا. نبدأ بأربع ساعات عمل وساعة تعلّم وساعتين للعلاقات. عند خطر التسليم تتبادل الفئات الوقت أولًا، ثم يستخدم الجدول من الهامش مع حماية النوم والاحتياجات. حذف قيمة السقف يعيد الحساب التلقائي. الهدف صفر يعني عدم فرض حصة للفئة.</small>
- <button type="button" className="soft" onClick={()=>show('categories')}>إدارة الفئات والأيام والفترات</button>
- {simpleAreas&&<small>هذه سقوف يومية وليست حجوزات. الأهداف الأسبوعية منفصلة. وقت العلاقات ضمن «أخرى» بدون حصة خاصة.</small>}
- <button type="button" className="soft" onClick={()=>{change({...weeklyMinutes});daysSet({});monthsSet({});limit(0);floor(720);fail('')}}>استعادة القيم الموصى بها</button>
- {error&&<p role="alert">{error}</p>}<div className="pair"><button className="primary">حفظ الميزانية</button><button type="button" className="soft" onClick={()=>{change({...weeklyMinutes,...data.weekTargets});daysSet(data.dailyCaps||{});monthsSet(data.monthCaps||{});limit(data.dailyLimit||0);floor(data.restFloor||720);fail('');configure(false)}}>إلغاء</button></div>
+ <button type="button" className="soft" onClick={()=>show('categories')}>الفئات والجدولة</button>
+ {error&&<p role="alert">{error}</p>}<div className="pair"><button className="primary">حفظ</button><button type="button" className="soft" onClick={()=>{limit(data.dailyLimit||0);floor(data.restFloor||720);fail('');configure(false)}}>إلغاء</button></div>
  </form>
  const pace=workPace(data,plan,today);
  const trained=trainingMinutes(data,today);
@@ -58,7 +40,7 @@ export function Budget({data,today,plan,patch,close,add,show}){
  const restInfo=restBalance(data,plan,today);
  return <div className="stack budget75">
  <Strip label="الفترة" value={unit} change={choose} options={[[ 'day','اليوم'],['week','الأسبوع'],['month','الشهر'],['year','السنة']]}/>
- <div className="row"><small>{dateLabel(budget.start,true)} – {dateLabel(budget.end,true)}</small><button className="subtle" onClick={()=>configure(true)}>الأهداف والحدود</button></div>
+ <div className="row"><small>{dateLabel(budget.start,true)} – {dateLabel(budget.end,true)}</small><button className="subtle" onClick={()=>configure(true)}>الحدود العامة</button></div>
  <button className="line" onClick={()=>show('reductions')}><span>تخفيف العمل لفترة</span><small>{budget.released?'عاد للراحة '+mins(budget.released):'تحديد التواريخ'}</small><ChevronLeft/></button>
  <Strip label="عرض الميزانية" value={data.budgetView||'circle'} options={[[ 'circle','الدائرة'],['pace','نهاية الأسبوع'],['bars','الأشرطة']]} change={budgetView=>patch({budgetView})}/>
  {unit==='week'&&<div className="nutrition"><b>{!pace.target?(budget.released?'العمل مخفّض بالكامل':'لا يوجد هدف عمل') :pace.remaining?'هدف العمل المتبقي · '+mins(pace.remaining):'أكملت ساعات العمل'}</b>

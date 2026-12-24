@@ -77,7 +77,7 @@ export function FindList({data,query,plan,today,pending,identity,relatedNotes,la
  }):null;
  const labels={task:'مهمة جديدة',goal:'هدف جديد',stage:'مرحلة جديدة',area:'فئة جديدة',block:'فترة جديدة'};
  return <>
-  {!pending&&<Strip label="نتائج البحث" value={tab} change={setTab} options={[[ 'task','المهام'],['goal','الأهداف'],['stage','المراحل'],['area','الفئات'],['block','الفترات']]}/>}
+  {!pending&&<Strip label="نتائج البحث" value={tab} change={setTab} options={[[ 'task','المهام'],['goal','الأهداف'],['stage','المراحل'],['block','الفترات']]}/>}
   <div>{tab==='task'?items.length?items:<p className="empty73">{query?'لا توجد نتائج':'لا توجد مهام'}</p>:<Results kind={tab} {...{data,matches,ask,manage,Trash}}/>}</div>
   {tab==='stage'&&!data.goals.length?<button className="soft" onClick={()=>manage('goal')}>أنشئ هدفًا أولًا</button>:
    <button className="soft create74" onClick={()=>tab==='task'?add('عمل',{title:query.trim()}):manage(tab)}><Plus size={17}/>{labels[tab]}</button>}
