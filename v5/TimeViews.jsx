@@ -1,5 +1,5 @@
 import {ChevronLeft,Leaf,Briefcase,GraduationCap,Users} from 'lucide-react';
-import {timeBudget,workPace,trainingMinutes,span,restBalance} from './time-budget.mjs';
+import {timeBudget,workPace,trainingMinutes,span,restBalance,flexibleRelationships} from './time-budget.mjs';
 import {loadAreas,num,mins,shiftDate} from './model.mjs';
 export const areaVisuals={
  'عمل':{title:'العمل',color:'#6255da',Icon:Briefcase},
@@ -12,7 +12,7 @@ const percent=r=>r.target?Math.min(100,100*r.done/r.target):0;
 const freeLabel=n=>n===2?'يومان':n===1?'يوم واحد':n?num(n)+' أيام':'لا أيام';
 export function TimeView({data,today,plan,show,now,style=data.budgetView||'circle'}){
  const week=timeBudget(data,plan,today);
- const rows=loadAreas.map(area=>({area,...areaVisuals[area],target:0,done:0,booked:0,...week.rows.find(r=>r.area===area)}));
+ const rows=loadAreas.filter(area=>!flexibleRelationships(data)||area!=='علاقات').map(area=>({area,...areaVisuals[area],target:0,done:0,booked:0,...week.rows.find(r=>r.area===area)}));
  const p=workPace(data,plan,today,week);
  const lastSuggested=p.suggested.findLastIndex(v=>v>0);
  const finish=!p.target?(week.released?'العمل مخفّض بالكامل':'لم تحدّد هدف عمل'):p.fast.left?'الوقت المتاح لا يكفي لهدف العمل':p.remaining===0?'اكتمل هدف العمل':p.canProtect?'أنهِ عمل الأسبوع بحلول الأربعاء':'أقرب إنهاء · '+days[p.fast.finish];

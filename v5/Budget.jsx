@@ -3,7 +3,7 @@ import {useState,useMemo} from 'react';
 import {ChevronLeft,Plus,ChartNoAxesColumn} from 'lucide-react';
 import {Strip} from './Strip.jsx';
 import {num,mins,makePlan,dateLabel} from './model.mjs';
-import {timeBudget,span,weeklyMinutes,workPace,trainingMinutes,normalDaily,dayRoom,restBalance} from './time-budget.mjs';
+import {timeBudget,span,weeklyMinutes,workPace,trainingMinutes,normalDaily,dayRoom,restBalance,flexibleRelationships} from './time-budget.mjs';
 import {areasOf} from './freedom.mjs';
 
 export function BudgetLine({data,today,plan,show,now}){
@@ -19,6 +19,8 @@ export function Budget({data,today,plan,patch,close,add,show}){
  const [daily,limit]=useState(data.dailyLimit||0),[rest,floor]=useState(data.restFloor||720);
  const [scope,scopeSet]=useState('week');
  const [error,fail]=useState('');
+ const simpleAreas=flexibleRelationships({weekTargets:caps});
+ const budgetAreas=areasOf({...data,weekTargets:caps}).filter(a=>!simpleAreas||a!=='علاقات');
  const full=useMemo(()=>unit==='year'&&plan.through<span(today,unit).end?makePlan({...data,previewDays:366},today,new Date()):plan,[unit,data,today,plan]);
  const budget=timeBudget(data,full,today,unit);
  if(custom)return <form className="stack" onSubmit={e=>{
@@ -27,11 +29,11 @@ export function Budget({data,today,plan,patch,close,add,show}){
   if(Object.values(weekTargets).reduce((n,h)=>n+h,0)>2625)return fail('المجموع يتجاوز ٤٣ ساعة و٤٥ دقيقة في الأسبوع.');
   if((daily&&daily<60)||rest<Math.max(420,(data.sleepGoal||7)*60)||rest+daily>1440)return fail('راجع سقف المهام وساعات الراحة والنوم.');
   const clean=values=>Object.fromEntries(Object.entries(values).filter(([,n])=>n>0));
-  patch({weekTargets,balanced:true,dailyCaps:clean(dayCaps),monthCaps:clean(months),dailyLimit:daily,restFloor:rest});configure(false)
+  patch({weekTargets,balanced:true,dailyCaps:clean(dayCaps),monthCaps:clean(months),dailyLimit:daily,restFloor:rest,...(simpleAreas?{customAreas:[...new Set([...(data.customAreas||[]),'أخرى'])]}:{})});configure(false)
  }}>
  <b>الساعات · الخطة الموصى بها تلقائية</b>
  <Strip label="تخصيص الحدود" value={scope} change={scopeSet} options={[[ 'week','هدف الأسبوع'],['day','سقف اليوم'],['month','سقف الشهر']]}/>
- {areasOf(data).map(a=>{
+ {budgetAreas.map(a=>{
   const [values,update]=scope==='day'?[dayCaps,daysSet]:scope==='month'?[months,monthsSet]:[caps,change];
   return <label key={a} className="row">{a}<input aria-label={'ساعات '+a} style={{width:115}} type="number" min="0" max={scope==='week'?43.75:scope==='day'?14:744} step="0.25" value={values[a]==null?'':values[a]/60} placeholder={scope==='day'&&Number.isFinite(normalDaily({},a))?num(normalDaily({},a)/60):scope==='week'?'0':'تلقائي'} onChange={e=>update({...values,[a]:e.target.value===''?undefined:Number(e.target.value)*60})}/></label>
  })}
@@ -40,6 +42,8 @@ export function Budget({data,today,plan,patch,close,add,show}){
  <label className="field">رصيد الراحة اليومي<input required type="number" min="7" max="18" step="0.25" value={rest/60} onChange={e=>floor(Number(e.target.value)*60)}/></label>
  </div>
  <small>رصيد راحة واحد ١٢ ساعة، والنوم جزء منه. التخفيف ينقل نصف سعة اليوم للأيام التالية ولا يغيّر مدد المهام. الباقي بعد الصلاة والقيام يتغيّر يوميًا. نبدأ بأربع ساعات عمل وساعة تعلّم وساعتين للعلاقات. عند خطر التسليم تتبادل الفئات الوقت أولًا، ثم يستخدم الجدول من الهامش مع حماية النوم والاحتياجات. حذف قيمة السقف يعيد الحساب التلقائي. الهدف صفر يعني عدم فرض حصة للفئة.</small>
+ <button type="button" className="soft" onClick={()=>{change(x=>({...x,'عمل':1500,'علم':1080,'علاقات':0}));daysSet(x=>({...x,'عمل':300,'علم':180,'علاقات':undefined}));monthsSet(x=>({...x,'علاقات':undefined}));scopeSet('day');fail('')}}>٥ ساعات عمل و٣ ساعات علم يوميًا</button>
+ {simpleAreas&&<small>هذه سقوف يومية وليست حجوزات. الأهداف الأسبوعية منفصلة. وقت العلاقات ضمن «أخرى» بدون حصة خاصة.</small>}
  <button type="button" className="soft" onClick={()=>{change({...weeklyMinutes});daysSet({});monthsSet({});limit(0);floor(720);fail('')}}>استعادة القيم الموصى بها</button>
  {error&&<p role="alert">{error}</p>}<div className="pair"><button className="primary">حفظ الميزانية</button><button type="button" className="soft" onClick={()=>{change({...weeklyMinutes,...data.weekTargets});daysSet(data.dailyCaps||{});monthsSet(data.monthCaps||{});limit(data.dailyLimit||0);floor(data.restFloor||720);fail('');configure(false)}}>إلغاء</button></div>
  </form>

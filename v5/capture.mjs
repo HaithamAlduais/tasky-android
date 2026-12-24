@@ -13,8 +13,9 @@ const patterns=[
  ['عمل',45,'مشروع برمجة تطوير اجتماع عميل عملاء مبيعات تسويق إعلان تصميم تصوير تسجيل فاتورة عقد meeting sales client code'],
  ['شخصي',20,'شراء تسديد دفع مقاضي طرد بقالة تسوق غسيل صيانة groceries shopping']
 ].map(([route,n,words])=>[route,n,new Set(normalize(words).split(' '))]);
+const validOther='أخرى';
 const routeOf=t=>t.area==='علاقات'?'عائلتي':t.area;
-const validRoute=r=>patterns.some(([key])=>key===r);
+const validRoute=r=>r===validOther||patterns.some(([key])=>key===r);
 function unique(rows){
  const sorted=rows.filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
  return sorted[0]?.score> (sorted[1]?.score||0)?sorted[0]:undefined;
@@ -28,7 +29,7 @@ function duration(text){
  if(/ساعه ونصف|ساعه ونص/.test(text))return 90;
  if(/(?:^| )ساعه(?: |$)/.test(text))return 60;
 }
-export function capture({title,goals,tasks,today,earliest,locked={},routeChoice,person}){
+export function capture({title,goals,tasks,today,earliest,locked={},routeChoice,person,simpleAreas=false}){
  const text=normalize(title).split(/ بعد (?:انجاز|انهاء|اكمال) /)[0],tokens=terms(text);
  const score=s=>[...terms(s)].filter(w=>tokens.has(w)).length;
  const rows=tasks.filter(t=>t.title&&validRoute(routeOf(t))&&(!t.meetPerson||t.meetPerson===person)).map(t=>({t,score:normalize(t.title)===text&&text?10:score(t.title)})).filter(x=>x.score>0);
@@ -43,7 +44,8 @@ export function capture({title,goals,tasks,today,earliest,locked={},routeChoice,
  const match=locked.goalId!==undefined?ranked.find(x=>x.g.id===locked.goalId):unique(ranked);
  const words=new Set(text.replace(/بعد (صلاه )?(الفجر|الظهر|العصر|المغرب|العشاء)/g,'').split(' ').map(w=>w.replace(/^ال/,'')));
  const predicted=unique(patterns.map(([key,,set])=>({key,score:[...words].filter(w=>set.has(w)).length*2+Math.min(5,rows.filter(r=>routeOf(r.t)===key).reduce((n,r)=>n+r.score,0))})));
- const route=routeChoice||match?.g.route||predicted?.key||'عمل';
+ const suggested=match?.g.route||predicted?.key;
+ const route=routeChoice||(simpleAreas?(['عمل','علم'].includes(suggested)?suggested:validOther):suggested||'عمل');
  const similar=rows.filter(r=>routeOf(r.t)===route&&r.t.completed&&!r.t.anchor&&r.t.minutes>0&&r.t.minutes<=1440).sort((a,b)=>b.score-a.score).slice(0,9).map(r=>r.t.minutes).sort((a,b)=>a-b);
  const n=similar.length;
  const median=n>=2?Math.round((similar[Math.floor((n-1)/2)]+similar[Math.floor(n/2)])/2):null;

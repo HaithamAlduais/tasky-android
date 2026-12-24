@@ -43,6 +43,7 @@ import {seed,makePlan,dateLabel,shiftDate,weekStartFor,localDay,clockLabel,num,m
 import {recordTaskMinutes} from '../src/task-actions.mjs';
 
 const key='tasky-calendar-independent-1';
+const simpleRoutes=[['عمل','العمل'],['علم','التعلّم والتعليم'],['أخرى','أخرى']];
 const routes=[['عمل','العمل'],['علم','التعلّم والتعليم'],['أدب','الأدب'],['عائلتي','علاقات'],['شخصي','شخصي'],['صحة','صحة']];
 const label=v=>routes.find(r=>r[0]===v)?.[1]||v;
 const taskRoute=t=>t.area==='علاقات'?'عائلتي':t.area;
@@ -104,7 +105,10 @@ function Form({data,patch,entry,today,close,message,plan,show}){
  const src=entry.item||{};
  const original=useRef(src.id?JSON.stringify(src.window?data.windows?.find(w=>w.id===src.id):data.tasks.find(t=>t.id===src.id)):null);
  const [manual,put]=useState({earliest:src.urgentSlot?.day||src.fixedDay||src.repeat?.from||today,title:'',dependsOn:'',...src});
- const [choice,setRoute]=useState(src.id||src.goalId||src.area?entry.route||taskRoute(src):undefined);
+ const simpleAreas=data.weekTargets?.['علاقات']===0;
+ const visibleRoute=r=>simpleAreas&&!['عمل','علم','دين','حر',...(data.customAreas||[])].includes(r)?'أخرى':r;
+ const legacyRoute=src.id?taskRoute(src):null;
+ const [choice,setRoute]=useState(src.id||src.goalId||src.area?(src.id?entry.route||legacyRoute:visibleRoute(entry.route||taskRoute(src))):undefined);
  const [goalText,goalName]=useState(''),[stageText,stageName]=useState(''),[goalDue,finish]=useState(''),[stageDue,deadline]=useState('');
  const [err,fail]=useState('');
  const [links,expand]=useState(false);
@@ -116,8 +120,8 @@ function Form({data,patch,entry,today,close,message,plan,show}){
 
  const {route,fields,history,actual}=useMemo(()=>src.id||isWindow?
   {route:choice||'عمل',fields:{minutes:30,importance:3,goalId:'',milestoneId:''}}:
-  capture({title:manual.title,tasks:data.tasks,goals:data.goals,today,earliest:manual.earliest||today,locked:manual,routeChoice:choice,person:manual.meetPerson}),
-  [choice,manual,isWindow,today,data.tasks,data.goals]);
+  capture({title:manual.title,tasks:data.tasks,goals:data.goals,today,earliest:manual.earliest||today,locked:manual,routeChoice:choice,person:manual.meetPerson,simpleAreas}),
+  [choice,manual,isWindow,today,data.tasks,data.goals,simpleAreas]);
  const draft=useMemo(()=>({...fields,...manual}),[fields,manual]);
  const target={...draft,area:taskFields(route).area};
  const pattern=!src.id&&!isWindow&&!manual.repeat&&cadence(target,data.tasks,today);
@@ -281,7 +285,7 @@ function Form({data,patch,entry,today,close,message,plan,show}){
   {!isWindow&&!src.id&&!draft.title&&<div className="transferLinks"><button type="button" onClick={()=>show('transfer',{mode:'in'})}><FileInput/>لصق خطة</button><button type="button" onClick={()=>show('transfer',{mode:'out'})}><FileOutput/>تصدير الأجندة</button></div>}
   <input autoFocus className="name6" required={isWindow||route!=='عائلتي'} aria-label={isWindow?'اسم الفترة':'اسم المهمة'} placeholder={isWindow?'اسم الفترة':route==='عائلتي'?'عنوان اللقاء · اختياري عند اختيار شخص':'ماذا تريد أن تنجز؟'} value={draft.title} maxLength={110} onChange={e=>change({title:e.target.value})}/>
   {!src.id&&!isWindow&&suggestions(draft.title,data.tasks).length>0&&<div className="completion7">{suggestions(draft.title,data.tasks).map(title=><button type="button" key={title} onClick={()=>change({title})}>{title}</button>)}</div>}
-  {!isWindow&&<Strip label="الفئة" value={route} options={[...routes,...(data.customAreas||[]).map(a=>[a,a]),...(route==='دين'||route==='حر'?[[route,route]]:[])].map(([id,t])=>[id,({'عمل':'عمل','علم':'تعلّم','أدب':'أدب','عائلتي':'علاقاتي'})[id]||t])} change={v=>{setRoute(v);if(v===route)return;put(x=>{const {goalId,milestoneId,meetPerson,relation,meetName,softSkill,...rest}=x;return {...rest,...(src.id?{goalId:'',milestoneId:''}:{}),guided:false}});confirmPlan('');fail('');finish('');deadline('');goalName('');stageName('')}}/>}
+  {!isWindow&&<Strip label="الفئة" value={route} options={[...new Map([...(simpleAreas?simpleRoutes:routes),...(data.customAreas||[]).map(a=>[a,a]),...(route==='دين'||route==='حر'||(simpleAreas&&src.id&&route===legacyRoute)?[[route,label(route)]]:[])])].map(([id,t])=>[id,({'عمل':'عمل','علم':'تعلّم','أدب':'أدب','عائلتي':'علاقاتي'})[id]||t])} change={v=>{setRoute(v);if(v===route)return;put(x=>{const {goalId,milestoneId,meetPerson,relation,meetName,softSkill,...rest}=x;return {...rest,...(src.id?{goalId:'',milestoneId:''}:{}),guided:false}});confirmPlan('');fail('');finish('');deadline('');goalName('');stageName('')}}/>}
   {!entry.newBlock&&!(src.id&&isWindow)&&<Strip label="الجدولة" value={mode} options={[[ 'auto','تلقائي'],['fixed','محدّد'],['any','خلال اليوم'],['window','فترة']].filter(([k])=>!src.id||Boolean(src.window)===(k==='window'))} change={k=>{modeSet(k);fail('');confirmPlan('');if(k==='window'&&!anchor.end)anchorSet({...anchor,end:{id:'dhuhr'}})}}/>}
   {mode==='auto'&&<StartChoice draft={draft} change={change}/>}
   {pattern&&!timing&&<button type="button" className="suggest60" onClick={()=>{const from=draft.earliest>pattern.next?draft.earliest:pattern.next;change({earliest:from,repeat:{days:pattern.days,from}})}}><Repeat/>تكررت ٣ مرات · اجعلها {pattern.label}</button>}

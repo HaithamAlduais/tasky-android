@@ -4,9 +4,11 @@ import {weekStartFor,shiftDate} from '../src/schedule.mjs';
 import {effortLogs} from './learning.mjs';
 
 export const weeklyMinutes={'عمل':1200,'علم':360,'علاقات':840};
+export const flexibleRelationships=data=>data.weekTargets?.['علاقات']===0;
+export const budgetArea=(data,area)=>flexibleRelationships(data)&&area==='علاقات'?'أخرى':area;
 export const targetFor=(data,a)=>data.weekTargets?.[a]??weeklyMinutes[a]??0;
-export const monthLimit=(data,a,days)=>data.monthCaps?.[a]||Math.ceil(targetFor(data,a)*days/7);
-export const normalDaily=(data,area)=>data.dailyCaps?.[area]||({'عمل':240,'علم':60,'علاقات':120}[area]||Infinity);
+export const monthLimit=(data,a,days)=>flexibleRelationships(data)&&a==='علاقات'?0:data.monthCaps?.[a]||Math.ceil(targetFor(data,a)*days/7);
+export const normalDaily=(data,area)=>flexibleRelationships(data)&&area==='علاقات'?Infinity:data.dailyCaps?.[area]||({'عمل':240,'علم':60,'علاقات':120}[area]||Infinity);
 export function span(today,unit){
  const start=unit==='week'?weekStartFor(today,6):unit==='month'?today.slice(0,7)+'-01':unit==='year'?today.slice(0,4)+'-01-01':today;
  const year=+start.slice(0,4),month=+start.slice(5,7);
@@ -34,13 +36,13 @@ export function timeBudget(data,plan,today,unit='week'){
   if(!groups.has(area))groups.set(area,{area,target:unit==='month'?monthLimit(data,area,days):unit==='day'&&Number.isFinite(normalDaily(data,area))?adjustedCap(data,today,normalDaily(data,area)):Math.round((targets[area]||0)*days/7),done:0,booked:0,count:0,reserve:0,borrowed:0,planned:new Set()});
   return groups.get(area);
  }
- for(const area of Object.keys(targets))group(area);
+ for(const area of Object.keys(targets))if(budgetArea(data,area)===area)group(area);
  const clock=plan.focusClock;
  if(clock)for(const [d,entries] of Object.entries(clock.minutes)){
-  if(within(d))for(const [area,n] of Object.entries(entries))group(area).done+=n;
+  if(within(d))for(const [area,n] of Object.entries(entries))group(budgetArea(data,area)).done+=n;
  }
  for(const t of data.tasks){
-  const g=group(t.area||'شخصي');
+  const g=group(budgetArea(data,t.area||'شخصي'));
   if(!clock)g.done+=effortLogs(t).reduce((n,l)=>n+(within(l.day)?l.minutes:0),0);
   for(const r of t.repeat?Object.values(t.occurrenceProgress||{}):[t]){
     if(within(r.completedDay)){
