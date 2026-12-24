@@ -102,7 +102,7 @@ async function sync(req,body){
   requireThat(doc.pending?.id===body.id,409,'conflict');doc.pending=null;
  }else if(op==='push'){
   requireThat(body.version===doc.version,409,'conflict');
-  doc.data=validate(body.data);doc.version++;
+  doc.data=validate(!Object.hasOwn(body.data||{},'categoryRules')&&doc.data.categoryRules?{...body.data,categoryRules:doc.data.categoryRules}:body.data);doc.version++;
   if(doc.pending&&doc.data.planImports?.includes(doc.pending.batchId))doc.pending=null;
  }else requireThat(false);
  await write(id,doc,etag);

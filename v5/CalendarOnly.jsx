@@ -10,6 +10,8 @@ import {checkStart,canStart,shortages,waitingFor,inSession,validateProgress} fro
 import {StartChoice,ReductionSheet} from './WorkSettings.jsx';
 import {lighten,lightDates} from './time-budget.mjs';
 import {Budget,BudgetLine,RestPanel} from './Budget.jsx';
+import {CategorySettings} from './CategorySettings.jsx';
+import {categoryName,categoryVisible} from './category-planning.mjs';
 import {EditRecord} from './Manage.jsx';
 import {DeletePanel,FindList,Trash} from './Delete.jsx';
 import {occurrenceFor} from './deletion.mjs';
@@ -73,7 +75,7 @@ function restore(){
  const today=localDay({location:saved.city});
  return {...saved,...lighten(saved,today,!!saved.light||lightDates(saved).includes(today)),balanced:true,freedom:true,planStart:saved.planStart||today,trainingAnchor:saved.trainingAnchor||today,readAnchor:saved.readAnchor||saved.planStart||today,weeklyQuran:true};
 }
-const titles={alerts:'الأذان والتنبيهات',cloud:'المزامنة وDot',reductions:'تخفيف العمل لفترة',rest:'راحة اليوم',budget:'ميزانية الوقت',manage:'تعديل',transfer:'تبادل الخطة',library:'الأذكار والأوراد',sleep:'النوم',gym:'تمرين الأسبوع',book:'القراءة',guide:'يوم المسلم',contacts:'العلاقات',edit:'مهمة',period:'الفترة',detail:'المهمة',reader:'القرآن والأذكار',focus:'التركيز',prefs:'الإعدادات',location:'الموقع والصلاة',health:'التغذية',daily:'تغذية اليوم',money:'المال',entry:'حركة مالية',banks:'البنوك والأشخاص',find:'بحث في التقويم',block:'الفترة'};
+const titles={categories:'الفئات والجدولة',alerts:'الأذان والتنبيهات',cloud:'المزامنة وDot',reductions:'تخفيف العمل لفترة',rest:'راحة اليوم',budget:'ميزانية الوقت',manage:'تعديل',transfer:'تبادل الخطة',library:'الأذكار والأوراد',sleep:'النوم',gym:'تمرين الأسبوع',book:'القراءة',guide:'يوم المسلم',contacts:'العلاقات',edit:'مهمة',period:'الفترة',detail:'المهمة',reader:'القرآن والأذكار',focus:'التركيز',prefs:'الإعدادات',location:'الموقع والصلاة',health:'التغذية',daily:'تغذية اليوم',money:'المال',entry:'حركة مالية',banks:'البنوك والأشخاص',find:'بحث في التقويم',block:'الفترة'};
 function dayKey(date){return new Date(date+'T12:00Z').getUTCDay()}
 function noteFields(task,goal,stage){
  const rows=[['task','المهمة',task]];
@@ -118,11 +120,12 @@ function Form({data,patch,entry,today,close,message,plan,show}){
  const [types,typesSet]=useState(src.areas||['عمل']);
  const [warning,confirmPlan]=useState('');
 
- const {route,fields,history,actual}=useMemo(()=>src.id||isWindow?
+ const {route:rawRoute,fields,history,actual}=useMemo(()=>src.id||isWindow?
   {route:choice||'عمل',fields:{minutes:30,importance:3,goalId:'',milestoneId:''}}:
-  capture({title:manual.title,tasks:data.tasks,goals:data.goals,today,earliest:manual.earliest||today,locked:manual,routeChoice:choice,person:manual.meetPerson,simpleAreas}),
-  [choice,manual,isWindow,today,data.tasks,data.goals,simpleAreas]);
- const draft=useMemo(()=>({...fields,...manual}),[fields,manual]);
+  capture({title:manual.title,tasks:data.tasks,goals:data.goals,today,earliest:manual.earliest||today,locked:manual,routeChoice:choice,person:manual.meetPerson,simpleAreas:simpleAreas||Object.keys(data.categoryRules||{}).length>0}),
+  [choice,manual,isWindow,today,data.tasks,data.goals,data.categoryRules,simpleAreas]);
+ const route=src.id||categoryVisible(data,taskFields(rawRoute).area)?rawRoute:'أخرى';
+ const draft=useMemo(()=>({...fields,...(route!==rawRoute&&!src.id?{goalId:'',milestoneId:''}:{}),...manual}),[fields,manual,route,rawRoute,src.id]);
  const target={...draft,area:taskFields(route).area};
  const pattern=!src.id&&!isWindow&&!manual.repeat&&cadence(target,data.tasks,today);
  const previous=!src.id&&mode==='auto'&&!draft.dependsOn&&(previousHint(draft.title,data.tasks)||sequence(draft.title,data.tasks)||learnedParent(target,data.tasks));
@@ -285,7 +288,7 @@ function Form({data,patch,entry,today,close,message,plan,show}){
   {!isWindow&&!src.id&&!draft.title&&<div className="transferLinks"><button type="button" onClick={()=>show('transfer',{mode:'in'})}><FileInput/>لصق خطة</button><button type="button" onClick={()=>show('transfer',{mode:'out'})}><FileOutput/>تصدير الأجندة</button></div>}
   <input autoFocus className="name6" required={isWindow||route!=='عائلتي'} aria-label={isWindow?'اسم الفترة':'اسم المهمة'} placeholder={isWindow?'اسم الفترة':route==='عائلتي'?'عنوان اللقاء · اختياري عند اختيار شخص':'ماذا تريد أن تنجز؟'} value={draft.title} maxLength={110} onChange={e=>change({title:e.target.value})}/>
   {!src.id&&!isWindow&&suggestions(draft.title,data.tasks).length>0&&<div className="completion7">{suggestions(draft.title,data.tasks).map(title=><button type="button" key={title} onClick={()=>change({title})}>{title}</button>)}</div>}
-  {!isWindow&&<Strip label="الفئة" value={route} options={[...new Map([...(simpleAreas?simpleRoutes:routes),...(data.customAreas||[]).map(a=>[a,a]),...(route==='دين'||route==='حر'||(simpleAreas&&src.id&&route===legacyRoute)?[[route,label(route)]]:[])])].map(([id,t])=>[id,({'عمل':'عمل','علم':'تعلّم','أدب':'أدب','عائلتي':'علاقاتي'})[id]||t])} change={v=>{setRoute(v);if(v===route)return;put(x=>{const {goalId,milestoneId,meetPerson,relation,meetName,softSkill,...rest}=x;return {...rest,...(src.id?{goalId:'',milestoneId:''}:{}),guided:false}});confirmPlan('');fail('');finish('');deadline('');goalName('');stageName('')}}/>}
+  {!isWindow&&<Strip label="الفئة" value={route} options={[...new Map([...(simpleAreas?simpleRoutes:routes),...[...new Set([...(data.customAreas||[]),...(Object.keys(data.categoryRules||{}).length?['أخرى']:[])])].map(a=>[a,a]),...(route==='دين'||route==='حر'||(simpleAreas&&src.id&&route===legacyRoute)?[[route,label(route)]]:[])])].filter(([id])=>id===route&&src.id||categoryVisible(data,taskFields(id).area)).map(([id,t])=>{const area=taskFields(id).area;const name=categoryName(data,area);return [id,name!==area?name:({'عمل':'عمل','علم':'تعلّم','أدب':'أدب','عائلتي':'علاقاتي'})[id]||t]})} change={v=>{setRoute(v);if(v===route)return;put(x=>{const {goalId,milestoneId,meetPerson,relation,meetName,softSkill,...rest}=x;return {...rest,...(src.id?{goalId:'',milestoneId:''}:{}),guided:false}});confirmPlan('');fail('');finish('');deadline('');goalName('');stageName('')}}/>}
   {!entry.newBlock&&!(src.id&&isWindow)&&<Strip label="الجدولة" value={mode} options={[[ 'auto','تلقائي'],['fixed','محدّد'],['any','خلال اليوم'],['window','فترة']].filter(([k])=>!src.id||Boolean(src.window)===(k==='window'))} change={k=>{modeSet(k);fail('');confirmPlan('');if(k==='window'&&!anchor.end)anchorSet({...anchor,end:{id:'dhuhr'}})}}/>}
   {mode==='auto'&&<StartChoice draft={draft} change={change}/>}
   {pattern&&!timing&&<button type="button" className="suggest60" onClick={()=>{const from=draft.earliest>pattern.next?draft.earliest:pattern.next;change({earliest:from,repeat:{days:pattern.days,from}})}}><Repeat/>تكررت ٣ مرات · اجعلها {pattern.label}</button>}
@@ -393,7 +396,7 @@ function CalendarOnly({boot}){
 
 
  const start=weekStartFor(view==='month'?date.slice(0,7)+'-01':date,6);
- const plan=useMemo(()=>makePlan({...data,tasks:data.tasks.filter(t=>!t.anytime)},start,time),[data.tasks,data.goals,data.city,data.iqama,data.maghrib,data.light,data.lightDay,data.lightDays,data.workReductions,data.balanced,data.weekTargets,data.dailyLimit,data.restFloor,data.monthCaps,data.dailyCaps,data.customAreas,data.trainingAnchor,data.windows,data.sleepGoal,data.records,data.training,data.focusDays,data.activeSession,start,time]);
+ const plan=useMemo(()=>makePlan({...data,tasks:data.tasks.filter(t=>!t.anytime)},start,time),[data.tasks,data.goals,data.city,data.iqama,data.maghrib,data.light,data.lightDay,data.lightDays,data.workReductions,data.balanced,data.weekTargets,data.dailyLimit,data.restFloor,data.monthCaps,data.dailyCaps,data.customAreas,data.categoryRules,data.trainingAnchor,data.windows,data.sleepGoal,data.records,data.training,data.focusDays,data.activeSession,start,time]);
  const day=plan.days.find(d=>d.date===date);
  const light=lightDates(data).includes(today);
  const recover=useMemo(()=>date===today&&!light&&!data.activeSession&&lighterToday(plan,today,()=>makePlan({...data,lightDay:today},start,time)),[date,light,plan,today,data.activeSession]);
@@ -538,7 +541,7 @@ function CalendarOnly({boot}){
   </div>
  }
  const openPeriod=b=>{
-   if(b.custom)return show('edit',{item:data.windows.find(w=>w.id===b.id)});
+   if(b.custom){const item=data.windows.find(w=>w.id===b.id);return item?.categoryRule?show('categories',{selected:item.categoryRule}):show('edit',{item});}
    if(b.kind==='prayer'||b.kind==='training'||b.kind==='muhasaba'||b.kind==='sleep'||b.kind==='review')show('period',{event:b,day:date});
    else add(periodRoute(b)||'عمل',b.id.endsWith('-rest')?{freeWindow:b.id==='midday-rest'?'noon':'afternoon'}:{});
  };
@@ -635,7 +638,7 @@ function CalendarOnly({boot}){
         return <button data-area={area} type="button" key={(b.id||b.taskId)+b.start} aria-label={dateLabel(d)+' '+(b.title&& !b.taskId?b.title:b.taskTitle)+' '+clockLabel(b.start)}
          data-kind={b.prayer?'prayer':b.taskId?'task':'block'} title={(task?.title||b.title)+' · '+clockLabel(b.start)+' – '+clockLabel(b.end)}
          style={{backgroundColor:areaVisuals[area]?.color,top:b.start/14.4+'%',height:(b.end-b.start)/14.4+'%'}}
-         onClick={()=>{move(d);if(b.taskId)detail(byId.get(b.taskId),b.occurrenceDay||d);else if(b.custom)show('edit',{item:data.windows.find(w=>w.id===b.id)});else show('period',{day:d,event:b})}}>
+         onClick={()=>{move(d);if(b.taskId)detail(byId.get(b.taskId),b.occurrenceDay||d);else if(b.custom){const item=data.windows.find(w=>w.id===b.id);if(item?.categoryRule)show('categories',{selected:item.categoryRule});else show('edit',{item});}else show('period',{day:d,event:b})}}>
           {b.end-b.start>=18&&<span>{task?.title||b.title}</span>}{b.end-b.start>=50&&<bdi>{clockLabel(b.start)}</bdi>}</button>})}</div>
       })}</div></div>}
       {view!=='day'&&<div className="legend6" role="group" aria-label="فلتر نقاط التقويم">{getLoads(date).map(({area,minutes})=>{
@@ -734,16 +737,18 @@ function CalendarOnly({boot}){
 
    {sheet.type==='find'&&<div className="stack find73">
     <label className="lens"><Search/><input type="search" value={query} onChange={e=>search(e.target.value)} aria-label="بحث" placeholder="ابحث بالاسم أو الملاحظة"/></label>
-    <FindList tab={sheet.pending?'task':findTab} setTab={tabChange} {...{data,query,plan,today,identity,relatedNotes,detail,ask,add,manage}} pending={sheet.pending?pending:null} label={t=>label(taskRoute(t))}/>
+    <FindList tab={sheet.pending?'task':findTab} setTab={tabChange} {...{data,query,plan,today,identity,relatedNotes,detail,ask,add,manage}} pending={sheet.pending?pending:null} label={t=>{const name=categoryName(data,t.area);return name!==t.area?name:label(taskRoute(t))}}/>
    </div>}
    {sheet.type==='rest'&&<RestPanel {...shared} now={now}/>}
    {sheet.type==='reductions'&&<ReductionSheet {...shared} save={persistChange}/>}
+   {sheet.type==='categories'&&<CategorySettings {...{data,today,patch}} selected={sheet.selected}/>}
    {sheet.type==='budget'&&<Budget {...shared} add={add}/>}
    {sheet.type==='transfer'&&<Transfer {...shared} batch={sheet.batch} mode={sheet.mode} money={sheet.money} save={persistChange} commit={next=>{persistChange(next);setUndo({before:data,after:next,imported:true});message('');open(null)}}/>}
    {sheet.type==='cloud'&&<CloudSettings {...shared} cloud={cloud}/>}
    {sheet.type==='alerts'&&<Alerts {...{data,patch,access,alarm}}/>}
    {sheet.type==='prefs'&&<div className="stack">
      <Settings {...{data,patch,show,cloud,access,alarm}}/>
+     <button className="line" onClick={()=>show('categories')}>الفئات والجدولة <ChevronLeft size={16}/></button>
      {data.demo&&<button className="soft" onClick={()=>{if(confirm('بدء تقويم فارغ في هذا الملف وإزالة بياناته التجريبية؟')){patch({demo:false,tasks:[],goals:[],records:{},people:[],entries:[],activeSession:null});close()}}}>بدء تقويم فارغ</button>}
      {!native&&<small>{data.demo?'تتضمن أمثلة قابلة للتعديل. التغييرات محفوظة في المتصفح.':'التغييرات محفوظة في المتصفح.'}</small>}
    </div>}

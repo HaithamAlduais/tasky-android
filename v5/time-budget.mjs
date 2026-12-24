@@ -1,14 +1,15 @@
 import {workCeiling,returnedMinutes,percentOn,reducedDay} from './work-rules.mjs';
 import {elapsedDay} from './clock-ledger.mjs';
 import {weekStartFor,shiftDate} from '../src/schedule.mjs';
+import {categoryRule,categoryWeek} from './category-planning.mjs';
 import {effortLogs} from './learning.mjs';
 
 export const weeklyMinutes={'عمل':1200,'علم':360,'علاقات':840};
 export const flexibleRelationships=data=>data.weekTargets?.['علاقات']===0;
 export const budgetArea=(data,area)=>flexibleRelationships(data)&&area==='علاقات'?'أخرى':area;
-export const targetFor=(data,a)=>data.weekTargets?.[a]??weeklyMinutes[a]??0;
+export const targetFor=(data,a)=>categoryRule(data,a)?categoryWeek(categoryRule(data,a)):data.weekTargets?.[a]??weeklyMinutes[a]??0;
 export const monthLimit=(data,a,days)=>flexibleRelationships(data)&&a==='علاقات'?0:data.monthCaps?.[a]||Math.ceil(targetFor(data,a)*days/7);
-export const normalDaily=(data,area)=>flexibleRelationships(data)&&area==='علاقات'?Infinity:data.dailyCaps?.[area]||({'عمل':240,'علم':60,'علاقات':120}[area]||Infinity);
+export const normalDaily=(data,area)=>categoryRule(data,area)?(categoryRule(data,area).archived?Infinity:categoryRule(data,area).minutes):flexibleRelationships(data)&&area==='علاقات'?Infinity:data.dailyCaps?.[area]||({'عمل':240,'علم':60,'علاقات':120}[area]||Infinity);
 export function span(today,unit){
  const start=unit==='week'?weekStartFor(today,6):unit==='month'?today.slice(0,7)+'-01':unit==='year'?today.slice(0,4)+'-01-01':today;
  const year=+start.slice(0,4),month=+start.slice(5,7);
@@ -30,7 +31,7 @@ export function futureMinutes(b,plan){
 export function timeBudget(data,plan,today,unit='week'){
  const {start,end,days}=span(today,unit);
  const within=day=>day>=start&&day<=end;
- const targets={...weeklyMinutes,...data.weekTargets};
+ const targets={...weeklyMinutes,...data.weekTargets,...Object.fromEntries(Object.entries(data.categoryRules||{}).map(([id,r])=>[id,categoryWeek(r)]))};
  const groups=new Map();
  function group(area){
   if(!groups.has(area))groups.set(area,{area,target:unit==='month'?monthLimit(data,area,days):unit==='day'&&Number.isFinite(normalDaily(data,area))?adjustedCap(data,today,normalDaily(data,area)):Math.round((targets[area]||0)*days/7),done:0,booked:0,count:0,reserve:0,borrowed:0,planned:new Set()});

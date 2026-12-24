@@ -291,7 +291,7 @@ export function snapshot(data,opts={},now=new Date()){
   bookings:d.bookings.map(b=>[b.taskId,clockLabel(b.start),clockLabel(b.end),b.occurrenceDay||null,b.reserveMinutes||0,b.borrowedMinutes||0,futureMinutes(b,plan)]),
   free:d.free.map(s=>[clockLabel(s.start),clockLabel(s.end),s.general?'general':s.blockId])}));
  const {revision,moneyRevision,peopleRevision}=revisions(data);
- const s={version:'8.0.0',importContract:format,planningThrough:plan.through,revision,...(opts.money?{moneyRevision}:{}),...(opts.people?{peopleRevision}:{}),customCategories:data.customAreas||[],generatedAt:now.toISOString(),today,time,zone,categories:areasOf(data),light:!!data.light||data.lightDay===today,
+ const s={version:'8.0.0',importContract:format,planningThrough:plan.through,revision,...(opts.money?{moneyRevision}:{}),...(opts.people?{peopleRevision}:{}),customCategories:data.customAreas||[],generatedAt:now.toISOString(),today,time,zone,categories:areasOf(data),...(data.categoryRules?{categoryRules:data.categoryRules}:{}),light:!!data.light||data.lightDay===today,
   taskCounts:summary(data.tasks),goals:goals.length,milestones:goals.reduce((n,g)=>n+g.milestones.length,0),blocks:data.windows?.length||0,calendarThrough:plan.days.at(-1).date,
   includes:Object.keys(opts).filter(k=>opts[k]),nextCandidate:session?undefined:choices(data,plan,today,minute)[0]?.task.id,
   unplacedIds:list.filter(t=>t.status==='unplaced or partial').map(t=>t.id),liveFocus:session?.timers.map(x=>fields(x,'taskId occurrenceDay elapsedMinutes minutes'))};

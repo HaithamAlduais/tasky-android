@@ -54,7 +54,7 @@ export function operationSchema(taskDef,blockDef){
 }
 const digest=x=>taskRecordVersion(JSON.parse(JSON.stringify(x)));
 export const revisions=data=>({
- revision:digest([data.tasks,data.goals,data.windows||[],data.customAreas||[],data.weekTargets||{},data.dailyCaps||{},data.monthCaps||{},...(data.workReductions?.length?[data.workReductions]:[]),...(data.planningMemory?.length?[data.planningMemory]:[])]),
+ revision:digest([data.tasks,data.goals,data.windows||[],data.customAreas||[],...(Object.keys(data.categoryRules||{}).length?[data.categoryRules]:[]),data.weekTargets||{},data.dailyCaps||{},data.monthCaps||{},...(data.workReductions?.length?[data.workReductions]:[]),...(data.planningMemory?.length?[data.planningMemory]:[])]),
  moneyRevision:digest([data.entries||[],data.people||[],data.moneySplit||defaultSplit]),
  peopleRevision:digest([data.contacts||[],data.tags||[]])
 });

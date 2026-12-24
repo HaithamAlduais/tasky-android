@@ -1,5 +1,6 @@
 import {ChevronLeft,Leaf,Briefcase,GraduationCap,Users} from 'lucide-react';
 import {timeBudget,workPace,trainingMinutes,span,restBalance,flexibleRelationships} from './time-budget.mjs';
+import {categoryName,categoryVisible} from './category-planning.mjs';
 import {loadAreas,num,mins,shiftDate} from './model.mjs';
 export const areaVisuals={
  'عمل':{title:'العمل',color:'#6255da',Icon:Briefcase},
@@ -12,7 +13,7 @@ const percent=r=>r.target?Math.min(100,100*r.done/r.target):0;
 const freeLabel=n=>n===2?'يومان':n===1?'يوم واحد':n?num(n)+' أيام':'لا أيام';
 export function TimeView({data,today,plan,show,now,style=data.budgetView||'circle'}){
  const week=timeBudget(data,plan,today);
- const rows=loadAreas.filter(area=>!flexibleRelationships(data)||area!=='علاقات').map(area=>({area,...areaVisuals[area],target:0,done:0,booked:0,...week.rows.find(r=>r.area===area)}));
+ const rows=[...new Set([...loadAreas,...Object.keys(data.categoryRules||{})])].filter(area=>(!flexibleRelationships(data)||area!=='علاقات')&&categoryVisible(data,area)).map(area=>({area,Icon:Leaf,color:'#5e7188',...areaVisuals[area],title:categoryName(data,area)===area?(areaVisuals[area]?.title||area):categoryName(data,area),target:0,done:0,booked:0,...week.rows.find(r=>r.area===area)}));
  const p=workPace(data,plan,today,week);
  const lastSuggested=p.suggested.findLastIndex(v=>v>0);
  const finish=!p.target?(week.released?'العمل مخفّض بالكامل':'لم تحدّد هدف عمل'):p.fast.left?'الوقت المتاح لا يكفي لهدف العمل':p.remaining===0?'اكتمل هدف العمل':p.canProtect?'أنهِ عمل الأسبوع بحلول الأربعاء':'أقرب إنهاء · '+days[p.fast.finish];
@@ -39,7 +40,7 @@ export function TimeView({data,today,plan,show,now,style=data.budgetView||'circl
   <div className="circle75">
    <div className="summary76"><small>الأسبوع · س</small>{rows.map(line)}</div>
    <button className="wheel75" onClick={()=>show('rest',{day:today})} aria-label="رصيد الراحة">
-    <svg viewBox="0 0 140 140" aria-hidden="true">{rows.map((r,i)=>{
+    <svg viewBox="0 0 140 140" aria-hidden="true">{rows.slice(0,5).map((r,i)=>{
      const radius=64-i*10;
      return <g key={r.title} stroke={r.color} strokeWidth="8" fill="none" transform="rotate(-90 70 70)">
       <circle opacity=".14" cx="70" cy="70" r={radius}/>
@@ -60,9 +61,9 @@ export function TimeView({data,today,plan,show,now,style=data.budgetView||'circl
   </button>
  </div>
  return <><button className="timecard75" aria-label="ميزانية الوقت" onClick={()=>show('budget',{day:today})}>
-  <span className="t75head"><b>{style==='pace'?'وقت العمل هذا الأسبوع':'أهداف الأسبوع'}</b><small>{style==='pace'?hours(rows[0].done)+' من '+hours(rows[0].target)+' س':'التفاصيل'} <ChevronLeft size={14}/></small></span>
+  <span className="t75head"><b>{style==='pace'?'وقت العمل هذا الأسبوع':'أهداف الأسبوع'}</b><small>{style==='pace'?hours(rows.find(r=>r.area==='عمل')?.done||0)+' من '+hours(rows.find(r=>r.area==='عمل')?.target||0)+' س':'التفاصيل'} <ChevronLeft size={14}/></small></span>
   {style==='rings'?<span className="rings75">
-    <svg viewBox="0 0 114 114" aria-hidden="true">{rows.map((row,i)=>{
+    <svg viewBox="0 0 114 114" aria-hidden="true">{rows.slice(0,4).map((row,i)=>{
      const r=50-13*i;
      return <g key={row.area} fill="none" stroke={row.color} strokeWidth="9.5" transform="rotate(-90 57 57)"><circle cx="57" cy="57" r={r} opacity=".14"/>{percent(row)>0&&<circle cx="57" cy="57" r={r} pathLength="100" strokeDasharray={percent(row)+' 100'} strokeLinecap="round"/>}</g>
     })}</svg>

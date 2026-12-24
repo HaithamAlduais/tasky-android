@@ -4,6 +4,7 @@ import {ChevronLeft,Plus,ChartNoAxesColumn} from 'lucide-react';
 import {Strip} from './Strip.jsx';
 import {num,mins,makePlan,dateLabel} from './model.mjs';
 import {timeBudget,span,weeklyMinutes,workPace,trainingMinutes,normalDaily,dayRoom,restBalance,flexibleRelationships} from './time-budget.mjs';
+import {categoryName,categoryRule} from './category-planning.mjs';
 import {areasOf} from './freedom.mjs';
 
 export function BudgetLine({data,today,plan,show,now}){
@@ -20,7 +21,7 @@ export function Budget({data,today,plan,patch,close,add,show}){
  const [scope,scopeSet]=useState('week');
  const [error,fail]=useState('');
  const simpleAreas=flexibleRelationships({weekTargets:caps});
- const budgetAreas=areasOf({...data,weekTargets:caps}).filter(a=>!simpleAreas||a!=='علاقات');
+ const budgetAreas=areasOf({...data,weekTargets:caps}).filter(a=>(!simpleAreas||a!=='علاقات')&&!categoryRule(data,a));
  const full=useMemo(()=>unit==='year'&&plan.through<span(today,unit).end?makePlan({...data,previewDays:366},today,new Date()):plan,[unit,data,today,plan]);
  const budget=timeBudget(data,full,today,unit);
  if(custom)return <form className="stack" onSubmit={e=>{
@@ -42,7 +43,7 @@ export function Budget({data,today,plan,patch,close,add,show}){
  <label className="field">رصيد الراحة اليومي<input required type="number" min="7" max="18" step="0.25" value={rest/60} onChange={e=>floor(Number(e.target.value)*60)}/></label>
  </div>
  <small>رصيد راحة واحد ١٢ ساعة، والنوم جزء منه. التخفيف ينقل نصف سعة اليوم للأيام التالية ولا يغيّر مدد المهام. الباقي بعد الصلاة والقيام يتغيّر يوميًا. نبدأ بأربع ساعات عمل وساعة تعلّم وساعتين للعلاقات. عند خطر التسليم تتبادل الفئات الوقت أولًا، ثم يستخدم الجدول من الهامش مع حماية النوم والاحتياجات. حذف قيمة السقف يعيد الحساب التلقائي. الهدف صفر يعني عدم فرض حصة للفئة.</small>
- <button type="button" className="soft" onClick={()=>{change(x=>({...x,'عمل':1500,'علم':1080,'علاقات':0}));daysSet(x=>({...x,'عمل':300,'علم':180,'علاقات':undefined}));monthsSet(x=>({...x,'علاقات':undefined}));scopeSet('day');fail('')}}>٥ ساعات عمل و٣ ساعات علم يوميًا</button>
+ <button type="button" className="soft" onClick={()=>show('categories')}>إدارة الفئات والأيام والفترات</button>
  {simpleAreas&&<small>هذه سقوف يومية وليست حجوزات. الأهداف الأسبوعية منفصلة. وقت العلاقات ضمن «أخرى» بدون حصة خاصة.</small>}
  <button type="button" className="soft" onClick={()=>{change({...weeklyMinutes});daysSet({});monthsSet({});limit(0);floor(720);fail('')}}>استعادة القيم الموصى بها</button>
  {error&&<p role="alert">{error}</p>}<div className="pair"><button className="primary">حفظ الميزانية</button><button type="button" className="soft" onClick={()=>{change({...weeklyMinutes,...data.weekTargets});daysSet(data.dailyCaps||{});monthsSet(data.monthCaps||{});limit(data.dailyLimit||0);floor(data.restFloor||720);fail('');configure(false)}}>إلغاء</button></div>
@@ -70,7 +71,7 @@ export function Budget({data,today,plan,patch,close,add,show}){
  {unit==='day'&&<div className="nutrition"><b>الصلوات والقيام · {mins(worship)}</b><small>الراحة · {mins(room.pool)} منها نوم {mins((data.sleepGoal||7)*60)}</small><small>سعة المهام المعتادة · {mins(room.normal)}</small><small>استخدمت من الراحة · {mins(restInfo.used)} · متاح منها {mins(restInfo.remaining)}</small></div>}
  {unit==='week'&&<small>التمرين · {num(trained.count)} من ٣ حصص · {mins(trained.minutes)} من ٤ س ٣٠ د {trained.estimated?'(٩٠ د تقديريًا للحصة غير المؤقتة)':''}</small>}
  {budget.rows.map(r=><section key={r.area}>
-  <div className="row"><b>{r.area} · {mins(r.done)}{r.target?' من '+mins(r.target):''}</b><button className="icon" aria-label={'إضافة إلى '+r.area} onClick={()=>add(r.area==='علاقات'?'عائلتي':r.area,{area:r.area,earliest:today})}><Plus size={17}/></button></div>
+  <div className="row"><b>{categoryName(data,r.area)} · {mins(r.done)}{r.target?' من '+mins(r.target):''}</b><button className="icon" aria-label={'إضافة إلى '+r.area} onClick={()=>add(r.area==='علاقات'?'عائلتي':r.area,{area:r.area,earliest:today})}><Plus size={17}/></button></div>
   {r.target>0&&<div className="rail75"><i style={{width:Math.min(100,r.done/r.target*100)+'%'}}/><i style={{width:Math.min(100,r.booked/r.target*100)+'%'}}/></div>}
   <small>أُنجزت {num(r.count)} · مجدولة {num(r.planned)} ({mins(r.booked)}) · {r.share.toFixed(1)}٪ من الوقت</small>
   {(r.reserve>0||r.borrowed>0)&&<small>ضمن المحجوز · تبادل {mins(r.borrowed)} · سعة إضافية {mins(r.reserve)}</small>}

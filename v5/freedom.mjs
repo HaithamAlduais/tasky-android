@@ -1,5 +1,6 @@
 import {workCeiling,workWeek,percentOn,reducedDay,clipStart,clockMinute} from './work-rules.mjs';
 import {targetFor,monthLimit,normalDaily,protectedMinutes,adjustedCap,dayRoom,flexibleRelationships} from './time-budget.mjs';
+import {categoryRule,categoryEligible} from './category-planning.mjs';
 import {effortLogs} from './learning.mjs';
 import {shiftDate,weekStartFor,taskTimeLimits} from '../src/schedule.mjs';
 
@@ -52,7 +53,7 @@ function spans(t,day,next){
  if(!t.anchor.end&&left>0||t.contiguous&&(parts.length!==1||t.anchor.end&&parts[0].end!==end))return [];
  return parts;
 }
-export const areasOf=data=>[...new Set([...areas,...(data.customAreas||[]),...(flexibleRelationships(data)?['أخرى']:[])])];
+export const areasOf=data=>[...new Set([...areas,...(data.customAreas||[]),...((flexibleRelationships(data)||Object.keys(data.categoryRules||{}).length)?['أخرى']:[])])];
 export function freedom(data,tasks){
  const areas=areasOf(data);
  const windows=data.windows||[];
@@ -64,6 +65,7 @@ export function freedom(data,tasks){
   const {blocks,gaps}=holiday(day);
   const claimed=[],custom=[],issues=[];
   let open=gaps.map(s=>({...s,day:date,blockId:'free:'+s.start,title:'وقت متاح',kind:'free',categoryIds:areas,general:true,fallback:false}));
+  const eligible=areas.filter(a=>categoryEligible(data,a,date));
   const assigned=new Set();
   const scoped=[];
   for(const origin of [shiftDate(date,-1),date]){
@@ -80,8 +82,13 @@ export function freedom(data,tasks){
      if(end<=start)continue;
      const slot={start,end,day:date,blockId:t.id,title:t.title,kind:t.window?'work':'fixed',fallback:false,origin};
      if(t.window){
-      for(const area of t.areas)assigned.add(area);
-      scoped.push({...slot,categoryIds:t.areas});
+      const categoryIds=t.areas.filter(a=>{
+       const rule=categoryRule(data,a);
+       return !rule||(rule.mode==='fixed'?t.categoryRule===a&&categoryEligible(data,a,date,true):categoryEligible(data,a,date));
+      });
+      if(!categoryIds.length)continue;
+      for(const area of categoryIds)assigned.add(area);
+      scoped.push({...slot,categoryIds});
      }else{
       if(claimed.some(c=>c.start<end&&c.end>start)){issues.push(t.id);continue}
       claimed.push(slot);
@@ -96,7 +103,7 @@ export function freedom(data,tasks){
    const parts=claimed.reduce(minus,[s]);
    custom.push(...parts);open=minus(open,s);
   }
-  open=open.map(s=>({...s,categoryIds:areas.filter(a=>!assigned.has(a))}));
+  open=open.map(s=>({...s,categoryIds:eligible.filter(a=>!assigned.has(a))}));
   for(const s of custom)blocks.push({...s,id:s.blockId,custom:true});
   blocks.sort((a,b)=>a.start-b.start);
   const afterFajr=blocks.find(b=>b.prayer==='fajr')?.end??1440;
@@ -133,7 +140,7 @@ function budget(tasks,templates,data){
  const areaCharge=(map,a,d,n)=>{for(const k of areaKeys(a,d))map.set(k,(map.get(k)||0)+n)};
  const areaLimits=new Map();
  function areaRoom(a,day,extra,level){
-  if(!data.balanced)return Infinity;
+  if(!data.balanced&&!categoryRule(data,a))return Infinity;
   const cache=a+'|'+day;
   if(!areaLimits.has(cache)){
    const days=new Date(Date.UTC(+day.slice(0,4),+day.slice(5,7),0)).getUTCDate();
@@ -142,14 +149,15 @@ function budget(tasks,templates,data){
    const regular=normalDaily(data,a);
    const cap=adjustedCap(data,day,regular);
    const week=a==='عمل'?workWeek(data,day):null;
-   const dayHard=week&&percentOn(data,day)?reducedDay(data,day,regular):Infinity;
-   const weekHard=week?.released?week.effective:Infinity;
+   const rule=categoryRule(data,a);
+   const dayHard=week&&percentOn(data,day)?Math.min(rule?regular:Infinity,reducedDay(data,day,regular)):rule?regular:Infinity;
+   const weekHard=week?.released?week.effective:rule?target:Infinity;
    areaLimits.set(cache,{ids,limits:[Math.min(cap,dayHard),Math.min(target||Infinity,weekHard),monthLimit(data,a,days)||Infinity],hard:[dayHard,weekHard,Infinity]});
   }
   const {ids,limits,hard}=areaLimits.get(cache);
   return Math.min(...ids.map((k,i)=>(i<level?hard[i]:limits[i])-(reserved.get(k)||0)-(extra.get(k)||0)));
  }
- if(data.balanced){
+ if(data.balanced||Object.keys(data.categoryRules||{}).length){
   for(const [day,d] of templates)for(const s of d.claimed||[])areaCharge(reserved,areaById.get(s.blockId),day,futureLength(s,d));
   if(clock)for(const log of usedByArea)areaCharge(reserved,log.area,log.day,log.minutes);
   else for(const t of tasks)for(const log of effortLogs(t)){
@@ -187,7 +195,7 @@ function budget(tasks,templates,data){
   commit(task,part){
    if(task.anchor)return;
    charge(usage,part.day,length(part));
-   if(!data.balanced)return;
+   if(!data.balanced&&!categoryRule(data,task.area))return;
    areaCharge(reserved,task.area,part.day,length(part));
    const week=weekStartFor(part.day,6);
    if(part.borrowedMinutes||part.reserveMinutes)displaced.set(week,true);
@@ -229,7 +237,7 @@ function budget(tasks,templates,data){
      const reserve=ordinary<amount;
      trimmed.push({...s,end:s.start+amount,...(reserve?{automaticReserve:true,normalMinutes:ordinary,normalRoom,level}:{})});
      const take=Math.min(amount,left, !data.balanced&&(data.light||data.lightDay===s.day)&&!task.contiguous?Math.max(0,task.reducedPlanMinutes-(extra.get(s.day)||0)):Infinity);
-     charge(extra,s.day,take);if(data.balanced)areaCharge(extra,task.area,s.day,take);left-=take;
+     charge(extra,s.day,take);if(data.balanced||categoryRule(data,task.area))areaCharge(extra,task.area,s.day,take);left-=take;
     }
     const result=project(trimmed);
     for(const b of result.parts){

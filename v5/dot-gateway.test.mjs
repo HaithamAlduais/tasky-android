@@ -131,3 +131,15 @@ test('a review is invalid after the local day rolls over',async()=>{
  assert.equal((await f.tool('plan_apply',p)).state,'review_required');
  assert.equal(f.store.doc.version,1);
 });
+
+test('older device push preserves category rules when omitted, but explicit empty rules replace them',async()=>{
+ const f=await fixture();
+ const categoryRules={'عمل':{name:'عمل',minutes:300,days:[0,1,2,3,6],mode:'flexible',from:'2026-12-24',archived:false}};
+ await f.device({op:'push',version:1,data:{...f.store.doc.data,categoryRules}});
+ const {categoryRules:_ignored,...oldDeviceData}=f.store.doc.data;
+ await f.device({op:'push',version:2,data:{...oldDeviceData,dailyLimit:240}});
+ assert.deepEqual(f.store.doc.data.categoryRules,categoryRules);
+ assert.deepEqual((await f.device({op:'pull',version:2})).data.categoryRules,categoryRules);
+ await f.device({op:'push',version:3,data:{...f.store.doc.data,categoryRules:{}}});
+ assert.deepEqual(f.store.doc.data.categoryRules,{});
+});
