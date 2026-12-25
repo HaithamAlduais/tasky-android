@@ -289,8 +289,6 @@ function Form({data,patch,entry,today,close,message,plan,show}){
   <input autoFocus className="name6" required={isWindow||route!=='عائلتي'} aria-label={isWindow?'اسم الفترة':'اسم المهمة'} placeholder={isWindow?'اسم الفترة':route==='عائلتي'?'عنوان اللقاء · اختياري عند اختيار شخص':'ماذا تريد أن تنجز؟'} value={draft.title} maxLength={110} onChange={e=>change({title:e.target.value})}/>
   {!src.id&&!isWindow&&suggestions(draft.title,data.tasks).length>0&&<div className="completion7">{suggestions(draft.title,data.tasks).map(title=><button type="button" key={title} onClick={()=>change({title})}>{title}</button>)}</div>}
   {!isWindow&&<Strip label="الفئة" value={route} options={[...new Map([...(simpleAreas?simpleRoutes:routes),...[...new Set([...(data.customAreas||[]),...(Object.keys(data.categoryRules||{}).length?['أخرى']:[])])].map(a=>[a,a]),...(route==='دين'||route==='حر'||(simpleAreas&&src.id&&route===legacyRoute)?[[route,label(route)]]:[])])].filter(([id])=>id===route&&src.id||['دين','حر'].includes(id)||catalog.includes(taskFields(id).area)&&categoryVisible(data,taskFields(id).area)).map(([id,t])=>{const area=taskFields(id).area;const name=categoryName(data,area);return [id,name!==area?name:({'عمل':'عمل','علم':'تعلّم','أدب':'أدب','عائلتي':'علاقاتي'})[id]||t]})} change={v=>{setRoute(v);if(v===route)return;put(x=>{const {goalId,milestoneId,meetPerson,relation,meetName,softSkill,...rest}=x;return {...rest,...(src.id?{goalId:'',milestoneId:''}:{}),guided:false}});confirmPlan('');fail('');finish('');deadline('');goalName('');stageName('')}}/>}
-  {!entry.newBlock&&!(src.id&&isWindow)&&<Strip label="الجدولة" value={mode} options={[[ 'auto','تلقائي'],['fixed','محدّد'],['any','خلال اليوم'],['window','فترة']].filter(([k])=>!src.id||Boolean(src.window)===(k==='window'))} change={k=>{modeSet(k);fail('');confirmPlan('');if(k==='window'&&!anchor.end)anchorSet({...anchor,end:{id:'dhuhr'}})}}/>}
-  {mode==='auto'&&<StartChoice draft={draft} change={change}/>}
   {pattern&&!timing&&<button type="button" className="suggest60" onClick={()=>{const from=draft.earliest>pattern.next?draft.earliest:pattern.next;change({earliest:from,repeat:{days:pattern.days,from}})}}><Repeat/>تكررت ٣ مرات · اجعلها {pattern.label}</button>}
   {!src.id&&!timing&&!isWindow&&draft.earliest===today&&titleDate(draft.title,today)>today&&!draft.due&&<button className="suggest60" type="button" onClick={()=>change({earliest:titleDate(draft.title,today)})}>البدء {dateLabel(titleDate(draft.title,today),true)}</button>}
   {previous&&<button type="button" className="suggest60" onClick={()=>change({dependsOn:previous.id})}><ArrowLeft/>ربط بعد إنجاز {previous.title}</button>}
@@ -309,8 +307,6 @@ function Form({data,patch,entry,today,close,message,plan,show}){
     finish('');deadline('');change({...link,guided:true,dependsOn:''});expand(true);
   }}/>}
   {!(fixed&&anchor.end)&&<MinuteStrip label="المدة بالدقائق" value={draft.minutes} change={minutes=>change({minutes})}/>}
-  {!src.id&&draft.title.trim()&&<button type="button" className="auto61" aria-label="تعديل الأولوية" onClick={e=>{const d=e.currentTarget.form.querySelector('.settings61');choosePanel('order');d.open=true;d.scrollIntoView({block:'nearest'})}}>
-   <SlidersHorizontal/>أولوية {num(draft.importance)}{draft.urgent?' · عاجلة':''}{draft.contiguous?' · متصلة':''}{draft.dependsOn?' · مرتبطة':''}{!manual.minutes&&(actual?' · من وقت تركيزك':history?' · المدة من سجلك':'')}</button>}
   <button type="button" className="link6" aria-expanded={links} onClick={()=>expand(!links)}><Target/><span>{goal?.title||goalText||'ربط بهدف أو مرحلة'}{stage&&<small>{stage.title}</small>}</span><ChevronDown/></button>
   {links&&<div className="stack sub6">
     <Field label="الهدف البعيد"><Strip addLabel="إضافة هدف" label="الهدف البعيد" value={draft.goalId} options={[[ '', 'مهمة مستقلة'],['new','＋ هدف جديد'],...options.map(g=>[g.id,g.title])]} change={goalId=>{setRoute(route);put(x=>{const {milestoneId,...rest}=x;return {...rest,goalId,...(src.id?{milestoneId:''}:{}),dependsOn:'',guided:false}});confirmPlan('');fail('');finish('');deadline('');goalName('');stageName('')}}/></Field>
@@ -328,7 +324,10 @@ function Form({data,patch,entry,today,close,message,plan,show}){
   {(mode==='auto'&&!draft.repeat||draft.gate||draft.owner||draft.hold)&&<Assignment {...{draft,change,data,today}}/>}
   <Notes rows={noteRows} drafts={notes} write={(id,v)=>{if(id!=='task')pinLink();setNotes(prev=>({...prev,[id]:v}))}}/>
   </>}
-  <details className="settings61" key={String(isWindow)} open={isWindow||!!src.repeat}><summary>{isWindow?'التكرار والنهاية':draft.repeat?'تكرار · '+num(days.length)+' أيام':draft.due?'التسليم · '+dateLabel(draft.due,true):'الموعد والتكرار والأولوية'}</summary><div className="stack sub6">
+  <details className="settings61" key={String(isWindow)} open={isWindow||!!src.repeat}><summary>{isWindow?'التكرار والنهاية':draft.repeat?'تكرار · '+num(days.length)+' أيام':draft.due?'التسليم · '+dateLabel(draft.due,true):'خيارات الجدولة'}</summary><div className="stack sub6">
+  {!entry.newBlock&&!(src.id&&isWindow)&&<Strip label="الجدولة" value={mode} options={[[ 'auto','تلقائي'],['fixed','محدّد'],['any','خلال اليوم'],['window','فترة']].filter(([k])=>!src.id||Boolean(src.window)===(k==='window'))} change={k=>{modeSet(k);fail('');confirmPlan('');if(k==='window'&&!anchor.end)anchorSet({...anchor,end:{id:'dhuhr'}})}}/>}
+  {mode==='auto'&&<StartChoice draft={draft} change={change}/>}
+  {!src.id&&!manual.minutes&&(actual||history)&&<small>{actual?'المدة من وقت تركيزك':'المدة من سجلك'}</small>}
    {!isWindow&&<Seg value={panel} options={[[ 'date','الموعد'],['order','الترتيب'],['split','التقسيم']]} change={choosePanel}/>}
    {(isWindow||panel==='date')&&<>
    {!fixed&&<DateStrip label="تبدأ من" optional={false} today={today} value={draft.earliest||today} change={earliest=>change({earliest,...(draft.repeat?{repeat:{...draft.repeat,from:earliest}}:{})})}/>
